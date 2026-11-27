@@ -230,8 +230,7 @@ Run from the overlay to preinstall dependencies and build the package.
 
 ```sh
 cd "$overlay/devel/codex"
-llvm_port=/usr/ports/devel/llvm/$(make show=MODCLANG_VERSION)
 doas pkg_add rust cargo-generate-vendor cmake-core git gn ninja protobuf \
-    sqlite3 oniguruma dbus python%3 bash ripgrep "$(make -C "$llvm_port" show=FULLPKGNAME)"
+    sqlite3 oniguruma dbus python%3 bash ripgrep "llvm%$(make show=MODCLANG_VERSION)"
 make package
 ```
