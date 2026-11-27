@@ -223,8 +223,10 @@ the counter advances from zero to one.
 ## devel/codex
 
 Codex builds the Rust CLI and its V8-based code-mode host from source.
-The build uses packaged Rust. Compatibility with Rust 1.98.1 on OpenBSD
-8.0-release is unverified.
+The package has been built on OpenBSD 8.0-release/amd64 with packaged Rust.
+The overlay patch in `479a5ed` skips a module map setting unsupported by
+GN 20251214. When updating Codex or moving to OpenBSD 8.1, build the
+unmodified OpenBSD port first. Drop the patch if that build succeeds.
 
 Run from the overlay to preinstall dependencies and build the package.
 
