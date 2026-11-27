@@ -1,3 +1,6 @@
+OpenBSD 8.0 GN predates generate_modulemap. Leave the default "none"
+implicit for targets that use it.
+
 Index: codex-rs/modcargo-crates/v8-152.2.0/build/config/BUILDCONFIG.gn
 --- codex-rs/modcargo-crates/v8-152.2.0/build/config/BUILDCONFIG.gn.orig
 +++ codex-rs/modcargo-crates/v8-152.2.0/build/config/BUILDCONFIG.gn
@@ -34,3 +37,21 @@ Index: codex-rs/modcargo-crates/v8-152.2.0/build/config/BUILDCONFIG.gn
  
  is_apple = is_ios || is_mac || is_watchos
  is_posix = !is_win && !is_fuchsia
+@@ -624,7 +630,7 @@ foreach(_target_type,
+         not_needed([ "strict_deps" ])
+       }
+ 
+-      if (!defined(generate_modulemap)) {
++      if (default_modulemap_mode != "none" && !defined(generate_modulemap)) {
+         generate_modulemap = default_modulemap_mode
+       }
+ 
+@@ -754,7 +760,7 @@ foreach(_target_type,
+         not_needed([ "strict_deps" ])
+       }
+ 
+-      if (!defined(generate_modulemap)) {
++      if (default_modulemap_mode != "none" && !defined(generate_modulemap)) {
+         generate_modulemap = default_modulemap_mode
+       }
+ 
