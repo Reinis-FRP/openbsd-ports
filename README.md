@@ -12,6 +12,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
 | [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
+| [emulators/wine](#emulatorswine) | `wine-11.20p5` | amd64 | Experimental backport for running 64-bit Windows applications |
 
 ## Build a package
 
@@ -80,6 +81,27 @@ signify -Vz -p /etc/signify/my-pkg.pub -x "$pkgfile" -m /dev/null &&
 The same commands upgrade an older revision of the same port. If you publish
 the package in a repository on `PKG_PATH`, users can also update by name
 with `doas pkg_add -u agave`, for example.
+
+## emulators/wine
+
+This backport uses the OpenBSD 8.0 LLVM 22 package. The included
+`headerextract` flavor extracts matching Clang headers from the LLVM source
+archive for the Windows target. Put the overlay first in `PORTSDIR_PATH` so
+the build finds that flavor. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine) · [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
+
+Wine needs a build directory on a filesystem mounted with `wxallowed`.
+On a host where `/usr/local` has that option, run these commands from this
+repository with an 8.0 ports tree and package mirror.
+
+```sh
+overlay=$(git rev-parse --show-toplevel)
+doas install -d -o _pbuild -g _pbuild /usr/local/pobj-wine80
+cd "$overlay/emulators/wine"
+make PORTSDIR_PATH="$overlay:/usr/ports" WRKOBJDIR=/usr/local/pobj-wine80 FETCH_PACKAGES= package
+```
+
+The Wine patches and an x86-64 Windows DLL compiler check passed on
+OpenBSD 8.0/amd64. Full package and runtime testing are still pending.
 
 ## net/agave
 

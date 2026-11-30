@@ -1,0 +1,37 @@
+XXX SymbolUnion
+
+Index: lld/ELF/Symbols.cpp
+--- lld/ELF/Symbols.cpp.orig
++++ lld/ELF/Symbols.cpp
+@@ -25,7 +25,7 @@ using namespace llvm::ELF;
+ using namespace lld;
+ using namespace lld::elf;
+ 
+-static_assert(sizeof(SymbolUnion) <= 64, "SymbolUnion too large");
++static_assert(sizeof(SymbolUnion) <= 72, "SymbolUnion too large");
+ 
+ template <typename T> struct AssertSymbol {
+   static_assert(std::is_trivially_destructible<T>(),
+@@ -173,11 +173,20 @@ uint64_t Symbol::getGotPltOffset(Ctx &ctx) const {
+          ctx.target->gotEntrySize;
+ }
+ 
++uint64_t Symbol::getPltOffset(Ctx &ctx) const {
++  if (isInIplt)
++    return getPltIdx(ctx) * ctx.target->ipltEntrySize;
++  return ctx.target->getPltEntryOffset(getPltIdx(ctx),
++                                       ctx.in.plt->headerSize);
++}
++
+ uint64_t Symbol::getPltVA(Ctx &ctx) const {
+   uint64_t outVA = isInIplt ? ctx.in.iplt->getVA() +
+                                   getPltIdx(ctx) * ctx.target->ipltEntrySize
+-                            : ctx.in.plt->getVA() + ctx.in.plt->headerSize +
+-                                  getPltIdx(ctx) * ctx.target->pltEntrySize;
++                            : ctx.in.plt->getVA() +
++                                  ctx.target->getPltEntryOffset(
++                                      getPltIdx(ctx),
++                                      ctx.in.plt->headerSize);
+ 
+   // While linking microMIPS code PLT code are always microMIPS
+   // code. Set the less-significant bit to track that fact.
