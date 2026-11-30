@@ -13,6 +13,8 @@ Tested on OpenBSD 8.0-release/amd64.
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
 | [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
 | [emulators/wine](#emulatorswine) | `wine-11.20p5` | amd64 | Experimental backport for running 64-bit Windows applications |
+| [emulators/wine-extras](#emulatorswine-extras) | `wine-extras-20261017` | amd64 | Steam launcher and Winetricks for Wine |
+| [archivers/innoextract](archivers/innoextract) | `innoextract-1.13.0` | Tested on amd64 | Inno Setup extractor required by wine-extras |
 
 ## Build a package
 
@@ -106,8 +108,30 @@ make PORTSDIR_PATH=/usr/ports/mystuff:/usr/ports package
 [Sign and install the Wine package](#install-a-package). `pkg_add` installs
 any missing runtime dependencies.
 
-The Wine patches and an x86-64 Windows DLL compiler check passed on
-OpenBSD 8.0/amd64. Full package and runtime testing are still pending. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine)
+Wine 11.20p5 has been packaged on OpenBSD 8.0/amd64. [Upstream OpenBSD port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine)
+
+## emulators/wine-extras
+
+With Wine installed, build the two companion packages. The overlay supplies
+innoextract 1.13.0 because wine-extras requires that version or newer and
+OpenBSD 8.0 ships 1.9p3. [Upstream wine-extras port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine-extras)
+
+```sh
+cd /usr/ports/mystuff
+export PORTSDIR_PATH=/usr/ports/mystuff:/usr/ports
+doas pkg_add cmake-core ninja boost libiconv xz
+make -C archivers/innoextract package
+make -C emulators/wine-extras package
+```
+
+[Sign and install](#install-a-package) `innoextract` first, then `wine-extras`.
+The launcher downloads the 64-bit Steam client on first use. The port maintainer
+tested with an open-files limit of 2048 (`ulimit -Hn`). Run Steam as your
+desktop user with the same prefix each time. [Launcher README](emulators/wine-extras/pkg/README)
+
+```sh
+WINEPREFIX="$HOME/.wine-steam" wine-steam
+```
 
 ## net/agave
 
