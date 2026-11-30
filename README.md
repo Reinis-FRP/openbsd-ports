@@ -84,14 +84,7 @@ with `doas pkg_add -u agave`, for example.
 
 ## emulators/wine
 
-This backport uses the OpenBSD 8.0 LLVM 22 package. The included
-`headerextract` flavor extracts matching Clang headers from the LLVM source
-archive for the Windows target. Both the release tree and this branch provide
-`devel/llvm/22`. OpenBSD searches `/usr/ports` first by default, so give
-`mystuff` precedence for this build to select the copy with `headerextract`. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine) · [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
-
-On OpenBSD 8.0/amd64, preinstall the build tools and libraries for Wine and
-the LLVM header-extraction step. `pkg_add` resolves transitive dependencies.
+On the OpenBSD 8.0/amd64 builder, install the build dependencies.
 
 ```sh
 doas pkg_add bison nasm llvm%22 metaauto autoconf-2.73 gmake xz \
@@ -101,21 +94,20 @@ doas pkg_add bison nasm llvm%22 metaauto autoconf-2.73 gmake xz \
     gnutls pcsc-lite dbus libxkbcommon
 ```
 
-When you install the signed Wine package, `pkg_add` reads its recorded
-runtime dependencies and fetches any missing packages from the 8.0 mirror.
-
-Wine requires `WRKOBJDIR` on a filesystem mounted with `wxallowed`.
-For example, with `WRKOBJDIR=/usr/obj/ports` in `/etc/mk.conf`, mount
-`/usr/obj` with that option. With this branch checked out under
-`/usr/ports/mystuff`, build against the 8.0 ports tree and package mirror.
+Use a `wxallowed` filesystem for the build directory (here, `/usr/obj`).
+Put `mystuff` first so the build finds the LLVM 22 `headerextract` flavor
+and extracts the matching Clang headers automatically. [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
 
 ```sh
 cd /usr/ports/mystuff/emulators/wine
-make PORTSDIR_PATH=/usr/ports/mystuff:/usr/ports FETCH_PACKAGES= package
+make PORTSDIR_PATH=/usr/ports/mystuff:/usr/ports package
 ```
 
+[Sign and install the Wine package](#install-a-package). `pkg_add` installs
+any missing runtime dependencies.
+
 The Wine patches and an x86-64 Windows DLL compiler check passed on
-OpenBSD 8.0/amd64. Full package and runtime testing are still pending.
+OpenBSD 8.0/amd64. Full package and runtime testing are still pending. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine)
 
 ## net/agave
 
