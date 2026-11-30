@@ -89,15 +89,15 @@ This backport uses the OpenBSD 8.0 LLVM 22 package. The included
 archive for the Windows target. Put the overlay first in `PORTSDIR_PATH` so
 the build finds that flavor. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine) · [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
 
-Wine needs a build directory on a filesystem mounted with `wxallowed`.
-On a host where `/usr/local` has that option, run these commands from this
-repository with an 8.0 ports tree and package mirror.
+Wine requires `WRKOBJDIR` on a filesystem mounted with `wxallowed`.
+For example, with `WRKOBJDIR=/usr/obj/ports` in `/etc/mk.conf`, mount
+`/usr/obj` with that option. From this checkout, build against the 8.0 ports
+tree and package mirror.
 
 ```sh
 overlay=$(git rev-parse --show-toplevel)
-doas install -d -o _pbuild -g _pbuild /usr/local/pobj-wine80
 cd "$overlay/emulators/wine"
-make PORTSDIR_PATH="$overlay:/usr/ports" WRKOBJDIR=/usr/local/pobj-wine80 FETCH_PACKAGES= package
+make PORTSDIR_PATH="$overlay:/usr/ports" FETCH_PACKAGES= package
 ```
 
 The Wine patches and an x86-64 Windows DLL compiler check passed on
