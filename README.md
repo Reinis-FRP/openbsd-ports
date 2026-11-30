@@ -90,6 +90,24 @@ archive for the Windows target. Both the release tree and this branch provide
 `devel/llvm/22`. OpenBSD searches `/usr/ports` first by default, so give
 `mystuff` precedence for this build to select the copy with `headerextract`. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine) · [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
 
+On OpenBSD 8.0/amd64, preinstall the build tools and libraries for Wine and
+the LLVM header-extraction step. `pkg_add` resolves transitive dependencies.
+
+```sh
+doas pkg_add bison nasm llvm%22 metaauto autoconf-2.73 gmake xz \
+    python%3 cmake-core ninja \
+    pulseaudio gettext-tools libinotify sdl2 ffmpeg libgphoto sane-backends-- \
+    vulkan-loader gstreamer1 gst-plugins-base libpcap samba cups-libs \
+    gnutls pcsc-lite dbus libxkbcommon
+```
+
+Wine also declares the following runtime packages.
+
+```sh
+doas pkg_add generaluser-gs-soundfont gst-libav gst-plugins-bad \
+    gst-plugins-good gst-plugins-ugly pipewire gtk4-update-icon-cache
+```
+
 Wine requires `WRKOBJDIR` on a filesystem mounted with `wxallowed`.
 For example, with `WRKOBJDIR=/usr/obj/ports` in `/etc/mk.conf`, mount
 `/usr/obj` with that option. With this branch checked out under
