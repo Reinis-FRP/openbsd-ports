@@ -86,18 +86,18 @@ with `doas pkg_add -u agave`, for example.
 
 This backport uses the OpenBSD 8.0 LLVM 22 package. The included
 `headerextract` flavor extracts matching Clang headers from the LLVM source
-archive for the Windows target. Put the overlay first in `PORTSDIR_PATH` so
-the build finds that flavor. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine) · [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
+archive for the Windows target. Both the release tree and this branch provide
+`devel/llvm/22`. OpenBSD searches `/usr/ports` first by default, so give
+`mystuff` precedence for this build to select the copy with `headerextract`. [Wine port](https://github.com/openbsd/ports/tree/05e4c24ea6497f75d4258ea197c947801e4542fb/emulators/wine) · [LLVM header extraction](https://github.com/openbsd/ports/commit/a4dc7965456b8245cec3562bfd4e1856a9a44839)
 
 Wine requires `WRKOBJDIR` on a filesystem mounted with `wxallowed`.
 For example, with `WRKOBJDIR=/usr/obj/ports` in `/etc/mk.conf`, mount
-`/usr/obj` with that option. From this checkout, build against the 8.0 ports
-tree and package mirror.
+`/usr/obj` with that option. With this branch checked out under
+`/usr/ports/mystuff`, build against the 8.0 ports tree and package mirror.
 
 ```sh
-overlay=$(git rev-parse --show-toplevel)
-cd "$overlay/emulators/wine"
-make PORTSDIR_PATH="$overlay:/usr/ports" FETCH_PACKAGES= package
+cd /usr/ports/mystuff/emulators/wine
+make PORTSDIR_PATH=/usr/ports/mystuff:/usr/ports FETCH_PACKAGES= package
 ```
 
 The Wine patches and an x86-64 Windows DLL compiler check passed on
