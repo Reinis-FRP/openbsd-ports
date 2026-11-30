@@ -101,12 +101,8 @@ doas pkg_add bison nasm llvm%22 metaauto autoconf-2.73 gmake xz \
     gnutls pcsc-lite dbus libxkbcommon
 ```
 
-Wine also declares the following runtime packages.
-
-```sh
-doas pkg_add generaluser-gs-soundfont gst-libav gst-plugins-bad \
-    gst-plugins-good gst-plugins-ugly pipewire gtk4-update-icon-cache
-```
+When you install the signed Wine package, `pkg_add` reads its recorded
+runtime dependencies and fetches any missing packages from the 8.0 mirror.
 
 Wine requires `WRKOBJDIR` on a filesystem mounted with `wxallowed`.
 For example, with `WRKOBJDIR=/usr/obj/ports` in `/etc/mk.conf`, mount
