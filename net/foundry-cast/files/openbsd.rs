@@ -1,5 +1,8 @@
 //! Ledger HID device access on OpenBSD.
-use super::NativeTransportError;
+use super::{
+    hid::{read_response_apdu, write_apdu},
+    NativeTransportError,
+};
 use std::{
     ffi::{c_char, c_int},
     fs::{self, File, OpenOptions},
@@ -52,17 +55,84 @@ pub(super) fn devices() -> io::Result<impl Iterator<Item = File>> {
     }))
 }
 
-pub(super) fn read_report(file: &mut File, buf: &mut [u8]) -> Result<usize, NativeTransportError> {
-    // Leave time for confirmation on the device. Never retransmit a signing request.
-    match unsafe { agave_ledger_wait(file.as_raw_fd(), 120_000) } {
-        -1 => Err(io::Error::last_os_error().into()),
-        0 => Err(io::Error::new(io::ErrorKind::TimedOut, "Ledger did not respond").into()),
-        _ => {
-            let count = file.read(buf)?;
-            if count != buf.len() {
-                return Err(NativeTransportError::Comm("Incomplete Ledger HID report"));
-            }
-            Ok(count)
-        }
+fn ready(file: &File, timeout_ms: i32) -> io::Result<bool> {
+    match unsafe { agave_ledger_wait(file.as_raw_fd(), timeout_ms) } {
+        -1 => Err(io::Error::last_os_error()),
+        n => Ok(n > 0),
     }
 }
+
+pub(super) fn read_report(
+    file: &mut File,
+    buf: &mut [u8],
+    timeout_ms: i32,
+) -> Result<usize, NativeTransportError> {
+    if !ready(file, timeout_ms)? {
+        return Err(io::Error::new(io::ErrorKind::TimedOut, "Ledger did not respond").into());
+    }
+    let count = file.read(buf)?;
+    if count != buf.len() {
+        return Err(NativeTransportError::Comm("Incomplete Ledger HID report"));
+    }
+    Ok(count)
+}
+
+pub(super) fn exchange(
+    file: &mut File,
+    channel: u16,
+    request: &[u8],
+) -> Result<Vec<u8>, NativeTransportError> {
+    const DISCOVERY_MS: i32 = 5000;
+    // Ethereum GET APP CONFIGURATION (no command data).
+    const CONFIG: &[u8] = &[0xe0, 0x06, 0, 0, 0];
+
+    // Cast reads the address with GET PUBLIC KEY, P1=non-confirm, P2=no chain code.
+    // All other commands, including signing, use the normal confirmation timeout.
+    if !request.starts_with(&[0xe0, 0x02, 0, 0]) {
+        write_apdu(file, channel, request)?;
+        return read_response_apdu(file, channel, 120_000);
+    }
+
+    for (retries, wait_ms) in [1000, 1000, DISCOVERY_MS].into_iter().enumerate() {
+        write_apdu(file, channel, CONFIG)?;
+        if !ready(file, wait_ms)? {
+            continue;
+        }
+        let config = read_response_apdu(file, channel, DISCOVERY_MS)?;
+        if !config.ends_with(&[0x90, 0]) {
+            return Ok(config); // Preserve the device's status word.
+        }
+        // The Ethereum app returns one flags byte and three version bytes.
+        if config.len() != 6 {
+            return Err(NativeTransportError::Comm(
+                "Invalid Ethereum app configuration reply",
+            ));
+        }
+
+        write_apdu(file, channel, request)?;
+        // The ordered input pipe may still contain one config reply per retry.
+        // Match entire APDUs; the Ethereum public key spans multiple HID reports.
+        let mut reply = read_response_apdu(file, channel, DISCOVERY_MS)?;
+        for _ in 0..retries {
+            if reply != config {
+                break;
+            }
+            reply = read_response_apdu(file, channel, DISCOVERY_MS)?;
+        }
+        if reply == config {
+            return Err(NativeTransportError::Comm(
+                "Unexpected extra Ledger configuration reply",
+            ));
+        }
+        return Ok(reply);
+    }
+    Err(io::Error::new(
+        io::ErrorKind::TimedOut,
+        "no Ethereum app configuration reply after three attempts",
+    )
+    .into())
+}
+
+#[cfg(test)]
+#[path = "openbsd_test.rs"]
+mod tests;

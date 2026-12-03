@@ -9,7 +9,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p7` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
-| [net/foundry-cast](#netfoundry-cast) | `foundry-cast-1.10.0` | amd64 | Ethereum Cast CLI with native Ledger support |
+| [net/foundry-cast](#netfoundry-cast) | `foundry-cast-1.10.0p1` | amd64 | Ethereum Cast CLI with native Ledger support |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
 | [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
@@ -162,6 +162,10 @@ Ethereum app, and use the packaged binary from your regular account:
 ```sh
 /usr/local/bin/cast wallet address --ledger
 ```
+
+To check repeated discovery, run the command several times with the device
+still plugged in. Cast retries an unanswered Ethereum app configuration
+request after one and two seconds, then waits up to five more seconds.
 
 ## devel/solana-platform-tools
 

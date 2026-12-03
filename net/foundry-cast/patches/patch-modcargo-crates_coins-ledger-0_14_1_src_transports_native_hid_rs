@@ -1,6 +1,6 @@
 --- modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs.orig
 +++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs
-@@ -5,8 +5,12 @@
+@@ -5,27 +5,34 @@
      errors::LedgerError,
  };
  
@@ -13,7 +13,9 @@
  use once_cell::sync::Lazy;
  use std::{
      io::Cursor,
-@@ -15,17 +19,20 @@
+-    sync::{Mutex, MutexGuard},
++    sync::Mutex,
+ };
  
  use super::NativeTransportError;
  
@@ -57,6 +59,17 @@
  #[tracing::instrument(skip_all, err)]
  fn first_ledger(api: &HidApi) -> Result<HidDevice, NativeTransportError> {
      let device = list_ledgers(api)
+@@ -72,8 +81,8 @@
+     Ok((rcv_channel, rcv_tag, rcv_seq_idx))
+ }
+ 
+-fn write_apdu(
+-    device: &mut MutexGuard<'_, HidDevice>,
++pub(super) fn write_apdu(
++    device: &mut HidDevice,
+     channel: u16,
+     apdu_command: &[u8],
+ ) -> Result<(), NativeTransportError> {
 @@ -108,8 +117,12 @@
              bytes = chunk.len(),
              "Writing chunk to device",
@@ -72,26 +85,33 @@
              return Err(NativeTransportError::Comm(
                  "USB write error. Could not send whole message",
              ));
-@@ -121,7 +134,7 @@
+@@ -119,9 +132,10 @@
+ }
+ 
  /// Read a response APDU from the ledger channel.
- fn read_response_apdu(
-     device: &mut MutexGuard<'_, HidDevice>,
+-fn read_response_apdu(
+-    device: &mut MutexGuard<'_, HidDevice>,
 -    _channel: u16,
++pub(super) fn read_response_apdu(
++    device: &mut HidDevice,
 +    channel: u16,
++    timeout_ms: i32,
  ) -> Result<Vec<u8>, NativeTransportError> {
      let mut response_buffer = [0u8; LEDGER_PACKET_READ_SIZE as usize];
      let mut sequence_idx = 0u16;
-@@ -141,6 +154,9 @@
+@@ -141,7 +155,10 @@
              "Reading response from device.",
          );
  
+-        let res = device.read_timeout(&mut response_buffer, LEDGER_TIMEOUT)?;
 +        #[cfg(target_os = "openbsd")]
-+        let res = super::openbsd::read_report(device, &mut response_buffer)?;
++        let res = super::openbsd::read_report(device, &mut response_buffer, timeout_ms)?;
 +        #[cfg(not(target_os = "openbsd"))]
-         let res = device.read_timeout(&mut response_buffer, LEDGER_TIMEOUT)?;
++        let res = device.read_timeout(&mut response_buffer, timeout_ms)?;
  
          // The first packet contains the response length as u16, successive
-@@ -149,8 +165,11 @@
+         // packets do not.
+@@ -149,8 +166,11 @@
              return Err(NativeTransportError::Comm("Read error. Incomplete header"));
          }
  
@@ -105,7 +125,7 @@
  
          // Check sequence index. A mismatch means someone else read a packet.s
          if rcv_seq_idx != sequence_idx {
-@@ -171,7 +190,7 @@
+@@ -171,7 +191,7 @@
  
          // Read either until the end of the buffer, or until we have read the
          // expected response length
@@ -114,7 +134,7 @@
          let missing = expected_response_len - offset;
          let end_p = rdr.position() as usize + std::cmp::min(remaining_in_buf, missing);
  
-@@ -197,6 +216,7 @@
+@@ -197,6 +217,7 @@
  /// # Warning
  /// Opening the same device concurrently will lead to device lock after the first handle is closed
  /// see [issue](https://github.com/ruabmbua/hidapi-rs/issues/81)
@@ -122,7 +142,7 @@
  fn open_device(api: &HidApi, device: &DeviceInfo) -> Result<HidDevice, NativeTransportError> {
      let device = device
          .open_device(api)
-@@ -215,6 +235,7 @@
+@@ -215,6 +236,7 @@
      }
  
      /// Open all ledger devices.
@@ -130,7 +150,7 @@
      pub fn open_all_devices() -> Result<Vec<Self>, NativeTransportError> {
          let api = &HIDAPI;
          let devices = list_ledgers(api)
-@@ -229,6 +250,7 @@
+@@ -229,6 +251,7 @@
      /// # Warning
      /// Opening the same device concurrently will lead to device lock after the first handle is closed
      /// see [issue](https://github.com/ruabmbua/hidapi-rs/issues/81)
@@ -138,7 +158,7 @@
      pub fn new() -> Result<Self, NativeTransportError> {
          let api = &HIDAPI;
  
-@@ -254,9 +276,29 @@
+@@ -254,9 +277,29 @@
      }
  
      /// Get manufacturer string. Returns None on error, or on no string.
@@ -168,3 +188,21 @@
      }
  
      /// Exchange an APDU with the device. The response data will be written to `answer_buf`, and a
+@@ -270,8 +313,15 @@
+     pub fn exchange(&self, command: &APDUCommand) -> Result<APDUAnswer, LedgerError> {
+         let answer = {
+             let mut device = self.device.lock().unwrap();
+-            write_apdu(&mut device, LEDGER_CHANNEL, &command.serialize())?;
+-            read_response_apdu(&mut device, LEDGER_CHANNEL)?
++            #[cfg(target_os = "openbsd")]
++            {
++                super::openbsd::exchange(&mut device, LEDGER_CHANNEL, &command.serialize())?
++            }
++            #[cfg(not(target_os = "openbsd"))]
++            {
++                write_apdu(&mut device, LEDGER_CHANNEL, &command.serialize())?;
++                read_response_apdu(&mut device, LEDGER_CHANNEL, LEDGER_TIMEOUT)?
++            }
+         };
+ 
+         let answer = APDUAnswer::from_answer(answer)?;

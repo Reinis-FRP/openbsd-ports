@@ -2,6 +2,7 @@ ONLY_FOR_ARCHS =	amd64
 
 COMMENT =		Ethereum command-line client with Ledger wallet support
 PKGNAME =		foundry-cast-1.10.0
+REVISION =		1
 CATEGORIES =		net
 DIST_TUPLE =		github foundry-rs foundry v1.10.0 .
 DIST_TUPLE +=		github DaniPopes evm2 \
@@ -60,7 +61,8 @@ LEDGER_CRATE =		${MODCARGO_VENDOR_DIR}/coins-ledger-0.14.1
 AGAVE_FILES =		${.CURDIR}/../agave/files
 
 post-patch:
-	${INSTALL_DATA} ${FILESDIR}/openbsd.rs ${LEDGER_CRATE}/src/transports/native/
+	${INSTALL_DATA} ${FILESDIR}/openbsd.rs ${FILESDIR}/openbsd_test.rs \
+	    ${LEDGER_CRATE}/src/transports/native/
 	${CC} ${CFLAGS} -c -o ${WRKDIR}/ledger_uhid.o ${AGAVE_FILES}/ledger_uhid.c
 	ar rcs ${WRKDIR}/libledger_uhid.a ${WRKDIR}/ledger_uhid.o
 
@@ -71,6 +73,9 @@ do-install:
 	${INSTALL_PROGRAM} ${MODCARGO_TARGET_DIR}/release/cast ${PREFIX}/bin/
 
 do-test:
+	# Build only the vendored transport's unit tests, using the Foundry lockfile.
+	${MODCARGO_CARGO_RUN} rustc --frozen -p coins-ledger --lib --crate-type bin -- --test
+	${MODCARGO_TARGET_DIR}/debug/coins_ledger
 	sh ${FILESDIR}/smoke-test ${MODCARGO_TARGET_DIR}/release/cast
 
 .include <bsd.port.mk>
