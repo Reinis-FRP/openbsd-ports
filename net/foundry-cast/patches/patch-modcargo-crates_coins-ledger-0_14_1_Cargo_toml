@@ -1,0 +1,11 @@
+--- modcargo-crates/coins-ledger-0.14.1/Cargo.toml.orig
++++ modcargo-crates/coins-ledger-0.14.1/Cargo.toml
+@@ -82,7 +82,7 @@
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies.byteorder]
+ version = "1.5"
+ 
+-[target.'cfg(not(target_arch = "wasm32"))'.dependencies.hidapi-rusb]
++[target.'cfg(not(any(target_arch = "wasm32", target_os = "openbsd")))'.dependencies.hidapi-rusb]
+ version = "1.3"
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies.once_cell]

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cast=$1
+"$cast" --version | grep -q '^cast Version: 1.10.0$'
+test "$("$cast" sig 'transfer(address,uint256)')" = 0xa9059cbb
+"$cast" wallet address --help | grep -q -- '--ledger'
+# Public test vector for secp256k1 private scalar 1.
+key=0x0000000000000000000000000000000000000000000000000000000000000001
+address=0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf
+test "$("$cast" wallet address --private-key "$key")" = "$address"
+signature=$("$cast" wallet sign --private-key "$key" 'OpenBSD Cast smoke test')
+"$cast" wallet verify --address "$address" 'OpenBSD Cast smoke test' "$signature"

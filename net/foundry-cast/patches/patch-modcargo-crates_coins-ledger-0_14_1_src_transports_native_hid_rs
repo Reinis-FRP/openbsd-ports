@@ -1,0 +1,170 @@
+--- modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs.orig
++++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs
+@@ -5,8 +5,12 @@
+     errors::LedgerError,
+ };
+ 
++#[cfg(target_os = "openbsd")]
++use std::{fs::File as HidDevice, io::Write};
+ use byteorder::{BigEndian, ReadBytesExt};
++#[cfg(not(target_os = "openbsd"))]
+ use hidapi_rusb::{DeviceInfo, HidApi, HidDevice};
++#[cfg(not(target_os = "openbsd"))]
+ use once_cell::sync::Lazy;
+ use std::{
+     io::Cursor,
+@@ -15,17 +19,20 @@
+ 
+ use super::NativeTransportError;
+ 
++#[cfg(not(target_os = "openbsd"))]
+ const LEDGER_VID: u16 = 0x2c97;
+-#[cfg(not(target_os = "linux"))]
++#[cfg(not(any(target_os = "linux", target_os = "openbsd")))]
+ const LEDGER_USAGE_PAGE: u16 = 0xFFA0;
+ const LEDGER_CHANNEL: u16 = 0x0101;
+ // for Windows compatability, we prepend the buffer with a 0x00
+ // so the actual buffer is 64 bytes
+ const LEDGER_PACKET_WRITE_SIZE: u8 = 65;
+ const LEDGER_PACKET_READ_SIZE: u8 = 64;
++#[cfg(not(target_os = "openbsd"))]
+ const LEDGER_TIMEOUT: i32 = 10_000_000;
+ 
+ /// The HID API instance.
++#[cfg(not(target_os = "openbsd"))]
+ pub static HIDAPI: Lazy<HidApi> =
+     Lazy::new(|| HidApi::new().expect("Failed to initialize HID API"));
+ 
+@@ -40,7 +47,7 @@
+     }
+ }
+ 
+-#[cfg(not(target_os = "linux"))]
++#[cfg(not(any(target_os = "linux", target_os = "openbsd")))]
+ fn is_ledger(dev: &DeviceInfo) -> bool {
+     dev.vendor_id() == LEDGER_VID && dev.usage_page() == LEDGER_USAGE_PAGE
+ }
+@@ -51,10 +58,12 @@
+ }
+ 
+ /// Get a list of ledger devices available
++#[cfg(not(target_os = "openbsd"))]
+ fn list_ledgers(api: &HidApi) -> impl Iterator<Item = &DeviceInfo> {
+     api.device_list().filter(|dev| is_ledger(dev))
+ }
+ 
++#[cfg(not(target_os = "openbsd"))]
+ #[tracing::instrument(skip_all, err)]
+ fn first_ledger(api: &HidApi) -> Result<HidDevice, NativeTransportError> {
+     let device = list_ledgers(api)
+@@ -108,8 +117,12 @@
+             bytes = chunk.len(),
+             "Writing chunk to device",
+         );
+-        let result = device.write(&buffer).map_err(NativeTransportError::Hid)?;
+-        if result < buffer.len() {
++        #[cfg(not(target_os = "openbsd"))]
++        let sent = device.write(&buffer)? == buffer.len();
++        // uhid(4) expects the unnumbered 64-byte report without the HIDAPI report ID.
++        #[cfg(target_os = "openbsd")]
++        let sent = device.write(&buffer[1..])? == buffer.len() - 1;
++        if !sent {
+             return Err(NativeTransportError::Comm(
+                 "USB write error. Could not send whole message",
+             ));
+@@ -121,7 +134,7 @@
+ /// Read a response APDU from the ledger channel.
+ fn read_response_apdu(
+     device: &mut MutexGuard<'_, HidDevice>,
+-    _channel: u16,
++    channel: u16,
+ ) -> Result<Vec<u8>, NativeTransportError> {
+     let mut response_buffer = [0u8; LEDGER_PACKET_READ_SIZE as usize];
+     let mut sequence_idx = 0u16;
+@@ -141,6 +154,9 @@
+             "Reading response from device.",
+         );
+ 
++        #[cfg(target_os = "openbsd")]
++        let res = super::openbsd::read_report(device, &mut response_buffer)?;
++        #[cfg(not(target_os = "openbsd"))]
+         let res = device.read_timeout(&mut response_buffer, LEDGER_TIMEOUT)?;
+ 
+         // The first packet contains the response length as u16, successive
+@@ -149,8 +165,11 @@
+             return Err(NativeTransportError::Comm("Read error. Incomplete header"));
+         }
+ 
+-        let mut rdr: Cursor<&[u8]> = Cursor::new(&response_buffer[..]);
+-        let (_, _, rcv_seq_idx) = read_response_header(&mut rdr)?;
++        let mut rdr: Cursor<&[u8]> = Cursor::new(&response_buffer[..res]);
++        let (received_channel, tag, rcv_seq_idx) = read_response_header(&mut rdr)?;
++        if received_channel != channel || tag != 0x05 {
++            return Err(NativeTransportError::Comm("Invalid Ledger report header"));
++        }
+ 
+         // Check sequence index. A mismatch means someone else read a packet.s
+         if rcv_seq_idx != sequence_idx {
+@@ -171,7 +190,7 @@
+ 
+         // Read either until the end of the buffer, or until we have read the
+         // expected response length
+-        let remaining_in_buf = response_buffer.len() - rdr.position() as usize;
++        let remaining_in_buf = res - rdr.position() as usize;
+         let missing = expected_response_len - offset;
+         let end_p = rdr.position() as usize + std::cmp::min(remaining_in_buf, missing);
+ 
+@@ -197,6 +216,7 @@
+ /// # Warning
+ /// Opening the same device concurrently will lead to device lock after the first handle is closed
+ /// see [issue](https://github.com/ruabmbua/hidapi-rs/issues/81)
++#[cfg(not(target_os = "openbsd"))]
+ fn open_device(api: &HidApi, device: &DeviceInfo) -> Result<HidDevice, NativeTransportError> {
+     let device = device
+         .open_device(api)
+@@ -215,6 +235,7 @@
+     }
+ 
+     /// Open all ledger devices.
++    #[cfg(not(target_os = "openbsd"))]
+     pub fn open_all_devices() -> Result<Vec<Self>, NativeTransportError> {
+         let api = &HIDAPI;
+         let devices = list_ledgers(api)
+@@ -229,6 +250,7 @@
+     /// # Warning
+     /// Opening the same device concurrently will lead to device lock after the first handle is closed
+     /// see [issue](https://github.com/ruabmbua/hidapi-rs/issues/81)
++    #[cfg(not(target_os = "openbsd"))]
+     pub fn new() -> Result<Self, NativeTransportError> {
+         let api = &HIDAPI;
+ 
+@@ -254,9 +276,29 @@
+     }
+ 
+     /// Get manufacturer string. Returns None on error, or on no string.
++    #[cfg(not(target_os = "openbsd"))]
+     pub fn get_manufacturer_string(&self) -> Option<String> {
+         let device = self.device.lock().unwrap();
+         device.get_manufacturer_string().unwrap_or_default()
++    }
++
++    /// Open the first accessible Ledger application interface.
++    #[cfg(target_os = "openbsd")]
++    pub fn new() -> Result<Self, NativeTransportError> {
++        super::openbsd::devices()?.next().map(Self::from_device)
++            .ok_or(NativeTransportError::DeviceNotFound)
++    }
++
++    /// Open all accessible Ledger application interfaces.
++    #[cfg(target_os = "openbsd")]
++    pub fn open_all_devices() -> Result<Vec<Self>, NativeTransportError> {
++        Ok(super::openbsd::devices()?.map(Self::from_device).collect())
++    }
++
++    /// Each device has already been checked against Ledger's USB vendor ID.
++    #[cfg(target_os = "openbsd")]
++    pub fn get_manufacturer_string(&self) -> Option<String> {
++        Some("Ledger".into())
+     }
+ 
+     /// Exchange an APDU with the device. The response data will be written to `answer_buf`, and a

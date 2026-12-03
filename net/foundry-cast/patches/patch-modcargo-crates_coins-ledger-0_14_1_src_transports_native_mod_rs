@@ -1,0 +1,11 @@
+--- modcargo-crates/coins-ledger-0.14.1/src/transports/native/mod.rs.orig
++++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/mod.rs
+@@ -5,6 +5,8 @@
+ mod error;
+ pub use error::NativeTransportError;
+ 
++#[cfg(target_os = "openbsd")]
++mod openbsd;
+ pub mod hid;
+ use hid::TransportNativeHID;
+ 

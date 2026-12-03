@@ -1,0 +1,18 @@
+--- modcargo-crates/coins-ledger-0.14.1/src/transports/native/error.rs.orig
++++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/error.rs
+@@ -16,6 +16,7 @@
+     /// Device not found error
+     #[error("Ledger device not found")]
+     DeviceNotFound,
++    #[cfg(not(target_os = "openbsd"))]
+     /// Device open error.
+     #[error("Error opening device. {0}. Hint: This usually means that the device is already in use by another transport instance.")]
+     CantOpen(hidapi_rusb::HidError),
+@@ -36,6 +37,7 @@
+     /// i/o error
+     #[error(transparent)]
+     Io(#[from] std::io::Error),
++    #[cfg(not(target_os = "openbsd"))]
+     /// HID error
+     #[error(transparent)]
+     Hid(#[from] hidapi_rusb::HidError),

@@ -1,0 +1,14 @@
+--- git/foundry-core-4d183274aed94cccbac20d8871916d7abc1036e2/crates/wallets/Cargo.toml.orig
++++ git/foundry-core-4d183274aed94cccbac20d8871916d7abc1036e2/crates/wallets/Cargo.toml
+@@ -59,8 +59,10 @@
+ zeroize = "1.8"
+ 
+ [target.'cfg(not(target_family = "wasm"))'.dependencies]
++rusb = "0.9"
++
++[target.'cfg(not(any(target_family = "wasm", target_os = "openbsd")))'.dependencies]
+ hidapi-rusb = "1.3"
+-rusb = "0.9"
+ 
+ [target.'cfg(target_os = "macos")'.dependencies]
+ # touch-id: atomic, symlink-safe sidecar writes.

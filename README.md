@@ -9,6 +9,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p7` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
+| [net/foundry-cast](#netfoundry-cast) | `foundry-cast-1.10.0` | amd64 | Ethereum Cast CLI with native Ledger support |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
 | [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
@@ -137,6 +138,30 @@ for slots to advance, and checks that a local faucet airdrop credits exactly
 For an optional hardware check, unlock the Ledger, open its Solana app, and
 run `solana-keygen pubkey usb://ledger` from the account configured for Ledger
 access. A successful read prints the wallet's public key.
+
+## net/foundry-cast
+
+Use the standard `make build`, `make test` and `make package` targets in
+`net/foundry-cast`. The port fetches the pinned Foundry v1.10.0 source and
+its locked Cargo dependencies. To preinstall build dependencies on a fresh
+builder, run this from the port directory:
+
+```sh
+llvm_port=/usr/ports/devel/llvm/$(make show=MODCLANG_VERSION)
+doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
+    libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
+```
+
+If building as your login user, check the shell’s soft data limit with
+`ulimit -Sd`. Rust ran out of memory compiling `tempo-contracts` at 1.5 GiB.
+The standard `pbuild` login class has a 16 GiB soft limit on this builder.
+
+With the existing Agave Ledger hotplug setup, unlock the Ledger, open the
+Ethereum app, and use the packaged binary from your regular account:
+
+```sh
+/usr/local/bin/cast wallet address --ledger
+```
 
 ## devel/solana-platform-tools
 

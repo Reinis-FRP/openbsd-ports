@@ -1,0 +1,3 @@
+Cast is the Foundry command-line tool for Ethereum RPC calls, ABI encoding,
+transaction construction and wallet operations. The OpenBSD build supports
+Ledger hardware wallets through the native uhid(4) interface.
