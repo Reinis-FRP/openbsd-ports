@@ -1,14 +1,13 @@
 ONLY_FOR_ARCHS =	amd64
 
-COMMENT-main =		Ethereum command-line client with Ledger wallet support
+COMMENT-cast =		Ethereum command-line client with Ledger wallet support
 COMMENT-anvil =		local Ethereum node for development and testing
 
 V =			1.10.0
 DISTNAME =		foundry-${V}
-MULTI_PACKAGES =	-main -anvil
-PKGNAME-main =		foundry-cast-${V}
-REVISION-main =		3
-PKGNAME-anvil =		foundry-anvil-${V}
+MULTI_PACKAGES =	-cast -anvil
+SUBPACKAGE ?=		-cast
+REVISION-cast =		4
 DIST_TUPLE =		github foundry-rs foundry v${V} .
 
 # Cargo.lock pins two revisions of foundry-core. Keep each checkout separate.
@@ -37,14 +36,14 @@ CATEGORIES =		net
 PERMIT_PACKAGE =	Yes
 
 WANTLIB =		${MODCARGO_WANTLIB} m sqlite3 zstd
-WANTLIB-main =		${WANTLIB} usb-1.0 usbhid
+WANTLIB-cast =		${WANTLIB} usb-1.0 usbhid
 
 MODULES =		devel/cargo lang/clang
 MODCLANG_COMPILER_LINKS = No
 
 BUILD_DEPENDS +=	devel/cmake/core devel/gmake lang/python/3
 LIB_DEPENDS =		archivers/zstd databases/sqlite3
-LIB_DEPENDS-main =	${LIB_DEPENDS} devel/libusb1
+LIB_DEPENDS-cast =	${LIB_DEPENDS} devel/libusb1
 
 CONFIGURE_STYLE =	cargo
 

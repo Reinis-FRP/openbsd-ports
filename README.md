@@ -9,7 +9,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
-| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p3`, `foundry-anvil-1.10.0` | amd64 | Ethereum Cast CLI with native Ledger support and Anvil local development node |
+| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p4`, `foundry-anvil-1.10.0` | amd64 | Ethereum Cast CLI with native Ledger support and Anvil local development node |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |

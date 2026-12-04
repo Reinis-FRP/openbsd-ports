@@ -1,2 +1,3 @@
 @pkgpath net/foundry-cast
+@pkgpath net/foundry,-main
 @bin bin/cast
