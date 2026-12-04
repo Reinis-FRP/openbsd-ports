@@ -1,0 +1,12 @@
+Include the declaration of std::list used by BreadthFirstSearch.
+
+Index: libsolutil/Algorithms.h
+--- libsolutil/Algorithms.h.orig
++++ libsolutil/Algorithms.h
+@@ -20,5 +20,6 @@
+ 
+ #include <functional>
++#include <list>
+ #include <set>
+ 
+ namespace solidity::util

@@ -1,0 +1,14 @@
+Include the declaration of std::list used for new function definitions.
+
+Index: libyul/optimiser/StackToMemoryMover.h
+--- libyul/optimiser/StackToMemoryMover.h.orig
++++ libyul/optimiser/StackToMemoryMover.h
+@@ -27,6 +27,8 @@
+ #include <liblangutil/SourceLocation.h>
+ #include <libsolutil/Common.h>
+ 
++#include <list>
++
+ namespace solidity::yul
+ {
+ 

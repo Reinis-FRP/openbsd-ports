@@ -1,0 +1,13 @@
+Check the compiler flag itself. A generator expression is not a valid
+test variable name for CMake's check_cxx_compiler_flag().
+
+Index: cmake/EthCompilerSettings.cmake
+--- cmake/EthCompilerSettings.cmake.orig
++++ cmake/EthCompilerSettings.cmake
+@@ -56,5 +56,3 @@
+ 
+-	eth_add_cxx_compiler_flag_if_supported(
+-		$<$<COMPILE_LANGUAGE:CXX>:-Wextra-semi>
+-	)
++	eth_add_cxx_compiler_flag_if_supported(-Wextra-semi)
+ 	eth_add_cxx_compiler_flag_if_supported(-Wfinal-dtor-non-final-class)

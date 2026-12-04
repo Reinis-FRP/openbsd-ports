@@ -1,0 +1,12 @@
+Use the Boost.Filesystem option for following directory symlinks
+used by Solidity 0.8.18 with Boost 1.72 and newer.
+
+Index: libsolidity/lsp/LanguageServer.cpp
+--- libsolidity/lsp/LanguageServer.cpp.orig
++++ libsolidity/lsp/LanguageServer.cpp
+@@ -221,4 +221,4 @@
+ 
+-	auto directoryIterator = fs::recursive_directory_iterator(m_fileRepository.basePath(), fs::symlink_option::recurse);
++	auto directoryIterator = fs::recursive_directory_iterator(m_fileRepository.basePath(), fs::directory_options::follow_directory_symlink);
+ 	for (fs::directory_entry const& dirEntry: directoryIterator)
+ 		if (

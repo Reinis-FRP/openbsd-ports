@@ -1,0 +1,9 @@
+Use the Boost.Process v1 header for executable lookup.
+
+Index: libsolidity/formal/ModelChecker.cpp
+--- libsolidity/formal/ModelChecker.cpp.orig
++++ libsolidity/formal/ModelChecker.cpp
+@@ -28 +28,2 @@
+-#include <boost/process.hpp>
++#define BOOST_PROCESS_VERSION 1
++#include <boost/process/v1/search_path.hpp>

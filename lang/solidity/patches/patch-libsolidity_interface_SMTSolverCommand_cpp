@@ -1,0 +1,14 @@
+Use the Boost.Process v1 API expected by the SMT solver integration,
+as in Solidity 0.8.30.
+
+Index: libsolidity/interface/SMTSolverCommand.cpp
+--- libsolidity/interface/SMTSolverCommand.cpp.orig
++++ libsolidity/interface/SMTSolverCommand.cpp
+@@ -31,2 +31,6 @@
+-#include <boost/process.hpp>
++#define BOOST_PROCESS_VERSION 1
++#include <boost/process/v1/child.hpp>
++#include <boost/process/v1/io.hpp>
++#include <boost/process/v1/pipe.hpp>
++#include <boost/process/v1/search_path.hpp>
+ 

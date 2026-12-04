@@ -1,0 +1,14 @@
+Backport the YulArity ordering from 0.8.38. libc++ uses a transparent
+comparator for map lookups, which also needs operator<.
+
+Index: libsolidity/codegen/ir/Common.h
+--- libsolidity/codegen/ir/Common.h.orig
++++ libsolidity/codegen/ir/Common.h
+@@ -42,6 +42,7 @@
+ 
+ 	bool operator==(YulArity const& _other) const { return in == _other.in && out == _other.out; }
+ 	bool operator!=(YulArity const& _other) const { return !(*this == _other); }
++	bool operator<(YulArity const& _other) const { return in < _other.in || (in == _other.in && out < _other.out); }
+ 
+ 	size_t in;  /// Number of input parameters
+ 	size_t out; /// Number of output parameters

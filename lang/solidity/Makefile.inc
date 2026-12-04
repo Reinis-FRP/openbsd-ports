@@ -24,6 +24,15 @@ ALL_TARGET =		solc
 PKGDIR =		${.CURDIR}/../pkg
 SUBST_VARS =		V
 
+.if ${V:E} < 38
+PATCHDIR =		${.CURDIR}/../patches
+PATCH_LIST =		patch-libsolidity_codegen_ir_Common_h
+.endif
+
+.if ${V:E} <= 30
+.include "${.CURDIR}/../legacy.port.mk"
+.endif
+
 do-test:
 	readelf -l -d ${WRKBUILD}/solc/solc > ${WRKBUILD}/solc.readelf
 	! grep -E 'INTERP|\(NEEDED\)' ${WRKBUILD}/solc.readelf
