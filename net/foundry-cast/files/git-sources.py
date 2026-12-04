@@ -35,9 +35,12 @@ with (workdir / ".cargo/config.toml").open("a") as config:
             if "workspace" not in doc and "workspace" not in doc["package"]:
                 # Cargo reads this manifest through the directory-source symlink.
                 # Resolve inherited fields against its original workspace.
-                manifest.write_text(manifest.read_text().replace(
-                    "[package]", f"[package]\nworkspace = {json.dumps(str(root))}", 1
-                ))
+                original = manifest.read_text()
+                # Keep the local workspace path out of make update-patches.
+                backup = manifest.with_name(manifest.name + ".beforesubst")
+                backup.write_text(original)
+                header = f"[package]\nworkspace = {json.dumps(str(root))}"
+                manifest.write_text(original.replace("[package]", header, 1))
             (manifest.parent / ".cargo-checksum.json").write_text('{"files":{},"package":null}')
             link = directory / name
             if not link.exists():

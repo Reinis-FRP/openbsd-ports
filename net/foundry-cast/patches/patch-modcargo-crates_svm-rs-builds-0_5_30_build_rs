@@ -1,6 +1,9 @@
+Cast does not install solc. Use the offline release list during the build.
+
+Index: modcargo-crates/svm-rs-builds-0.5.30/build.rs
 --- modcargo-crates/svm-rs-builds-0.5.30/build.rs.orig
 +++ modcargo-crates/svm-rs-builds-0.5.30/build.rs
-@@ -206,7 +206,7 @@
+@@ -206,7 +206,7 @@ pub static RELEASE_LIST_JSON : &str = r#"{release_json
  
  fn main() {
      #[cfg(not(feature = "_offline"))]

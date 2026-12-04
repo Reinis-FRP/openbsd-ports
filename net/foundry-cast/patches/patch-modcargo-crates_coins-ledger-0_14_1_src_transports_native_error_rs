@@ -1,6 +1,7 @@
+Index: modcargo-crates/coins-ledger-0.14.1/src/transports/native/error.rs
 --- modcargo-crates/coins-ledger-0.14.1/src/transports/native/error.rs.orig
 +++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/error.rs
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,7 @@ pub enum NativeTransportError {
      /// Device not found error
      #[error("Ledger device not found")]
      DeviceNotFound,
@@ -8,7 +9,7 @@
      /// Device open error.
      #[error("Error opening device. {0}. Hint: This usually means that the device is already in use by another transport instance.")]
      CantOpen(hidapi_rusb::HidError),
-@@ -36,6 +37,7 @@
+@@ -36,6 +37,7 @@ pub enum NativeTransportError {
      /// i/o error
      #[error(transparent)]
      Io(#[from] std::io::Error),

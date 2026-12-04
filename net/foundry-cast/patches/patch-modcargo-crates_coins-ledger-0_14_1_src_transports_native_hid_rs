@@ -1,6 +1,7 @@
+Index: modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs
 --- modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs.orig
 +++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/hid.rs
-@@ -5,27 +5,34 @@
+@@ -5,27 +5,34 @@ use crate::{
      errors::LedgerError,
  };
  
@@ -37,7 +38,7 @@
  pub static HIDAPI: Lazy<HidApi> =
      Lazy::new(|| HidApi::new().expect("Failed to initialize HID API"));
  
-@@ -40,7 +47,7 @@
+@@ -40,7 +47,7 @@ impl std::fmt::Debug for TransportNativeHID {
      }
  }
  
@@ -46,7 +47,7 @@
  fn is_ledger(dev: &DeviceInfo) -> bool {
      dev.vendor_id() == LEDGER_VID && dev.usage_page() == LEDGER_USAGE_PAGE
  }
-@@ -51,10 +58,12 @@
+@@ -51,10 +58,12 @@ fn is_ledger(dev: &DeviceInfo) -> bool {
  }
  
  /// Get a list of ledger devices available
@@ -59,7 +60,7 @@
  #[tracing::instrument(skip_all, err)]
  fn first_ledger(api: &HidApi) -> Result<HidDevice, NativeTransportError> {
      let device = list_ledgers(api)
-@@ -72,8 +81,8 @@
+@@ -72,8 +81,8 @@ fn read_response_header(rdr: &mut Cursor<&[u8]>) -> Re
      Ok((rcv_channel, rcv_tag, rcv_seq_idx))
  }
  
@@ -70,7 +71,7 @@
      channel: u16,
      apdu_command: &[u8],
  ) -> Result<(), NativeTransportError> {
-@@ -108,8 +117,12 @@
+@@ -108,8 +117,12 @@ fn write_apdu(
              bytes = chunk.len(),
              "Writing chunk to device",
          );
@@ -85,7 +86,7 @@
              return Err(NativeTransportError::Comm(
                  "USB write error. Could not send whole message",
              ));
-@@ -119,9 +132,10 @@
+@@ -119,9 +132,10 @@ fn write_apdu(
  }
  
  /// Read a response APDU from the ledger channel.
@@ -99,7 +100,7 @@
  ) -> Result<Vec<u8>, NativeTransportError> {
      let mut response_buffer = [0u8; LEDGER_PACKET_READ_SIZE as usize];
      let mut sequence_idx = 0u16;
-@@ -141,7 +155,10 @@
+@@ -141,7 +155,10 @@ fn read_response_apdu(
              "Reading response from device.",
          );
  
@@ -111,7 +112,7 @@
  
          // The first packet contains the response length as u16, successive
          // packets do not.
-@@ -149,8 +166,11 @@
+@@ -149,8 +166,11 @@ fn read_response_apdu(
              return Err(NativeTransportError::Comm("Read error. Incomplete header"));
          }
  
@@ -125,7 +126,7 @@
  
          // Check sequence index. A mismatch means someone else read a packet.s
          if rcv_seq_idx != sequence_idx {
-@@ -171,7 +191,7 @@
+@@ -171,7 +191,7 @@ fn read_response_apdu(
  
          // Read either until the end of the buffer, or until we have read the
          // expected response length
@@ -134,7 +135,7 @@
          let missing = expected_response_len - offset;
          let end_p = rdr.position() as usize + std::cmp::min(remaining_in_buf, missing);
  
-@@ -197,6 +217,7 @@
+@@ -197,6 +217,7 @@ fn read_response_apdu(
  /// # Warning
  /// Opening the same device concurrently will lead to device lock after the first handle is closed
  /// see [issue](https://github.com/ruabmbua/hidapi-rs/issues/81)
@@ -142,7 +143,7 @@
  fn open_device(api: &HidApi, device: &DeviceInfo) -> Result<HidDevice, NativeTransportError> {
      let device = device
          .open_device(api)
-@@ -215,6 +236,7 @@
+@@ -215,6 +236,7 @@ impl TransportNativeHID {
      }
  
      /// Open all ledger devices.
@@ -150,7 +151,7 @@
      pub fn open_all_devices() -> Result<Vec<Self>, NativeTransportError> {
          let api = &HIDAPI;
          let devices = list_ledgers(api)
-@@ -229,6 +251,7 @@
+@@ -229,6 +251,7 @@ impl TransportNativeHID {
      /// # Warning
      /// Opening the same device concurrently will lead to device lock after the first handle is closed
      /// see [issue](https://github.com/ruabmbua/hidapi-rs/issues/81)
@@ -158,7 +159,7 @@
      pub fn new() -> Result<Self, NativeTransportError> {
          let api = &HIDAPI;
  
-@@ -254,9 +277,29 @@
+@@ -254,11 +277,31 @@ impl TransportNativeHID {
      }
  
      /// Get manufacturer string. Returns None on error, or on no string.
@@ -166,8 +167,8 @@
      pub fn get_manufacturer_string(&self) -> Option<String> {
          let device = self.device.lock().unwrap();
          device.get_manufacturer_string().unwrap_or_default()
-+    }
-+
+     }
+ 
 +    /// Open the first accessible Ledger application interface.
 +    #[cfg(target_os = "openbsd")]
 +    pub fn new() -> Result<Self, NativeTransportError> {
@@ -185,10 +186,12 @@
 +    #[cfg(target_os = "openbsd")]
 +    pub fn get_manufacturer_string(&self) -> Option<String> {
 +        Some("Ledger".into())
-     }
- 
++    }
++
      /// Exchange an APDU with the device. The response data will be written to `answer_buf`, and a
-@@ -270,8 +313,15 @@
+     /// `APDUAnswer` struct will be created with a reference to `answer_buf`.
+     ///
+@@ -270,8 +313,15 @@ impl TransportNativeHID {
      pub fn exchange(&self, command: &APDUCommand) -> Result<APDUAnswer, LedgerError> {
          let answer = {
              let mut device = self.device.lock().unwrap();

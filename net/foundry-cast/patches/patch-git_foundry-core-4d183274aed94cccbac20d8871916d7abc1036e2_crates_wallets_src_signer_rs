@@ -1,6 +1,9 @@
+The native OpenBSD transport probes uhid directly.
+
+Index: git/foundry-core-4d183274aed94cccbac20d8871916d7abc1036e2/crates/wallets/src/signer.rs
 --- git/foundry-core-4d183274aed94cccbac20d8871916d7abc1036e2/crates/wallets/src/signer.rs.orig
 +++ git/foundry-core-4d183274aed94cccbac20d8871916d7abc1036e2/crates/wallets/src/signer.rs
-@@ -59,7 +59,7 @@
+@@ -59,7 +59,7 @@ pub enum WalletSigner {
  /// `HidApi::new().expect(..)`, which would abort the process under `panic = "abort"`
  /// (foundry-rs/foundry#14491). Cached because `hidapi-rusb` allows only one live `HidApi`; a later
  /// probe would see the lock held and fail.
@@ -9,7 +12,7 @@
  fn hid_api_available() -> bool {
      static HID_API_AVAILABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
      *HID_API_AVAILABLE.get_or_init(|| hidapi_rusb::HidApi::new().is_ok())
-@@ -85,7 +85,7 @@
+@@ -85,7 +85,7 @@ impl WalletSigner {
      /// The signers share the device connection, because the device cannot be opened again while
      /// a signer holds it.
      pub async fn from_ledger_paths(paths: Vec<LedgerHDPath>) -> Result<Vec<Self>> {

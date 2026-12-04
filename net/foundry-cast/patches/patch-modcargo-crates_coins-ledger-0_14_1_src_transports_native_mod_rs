@@ -1,6 +1,7 @@
+Index: modcargo-crates/coins-ledger-0.14.1/src/transports/native/mod.rs
 --- modcargo-crates/coins-ledger-0.14.1/src/transports/native/mod.rs.orig
 +++ modcargo-crates/coins-ledger-0.14.1/src/transports/native/mod.rs
-@@ -5,6 +5,8 @@
+@@ -5,6 +5,8 @@ use crate::{APDUAnswer, APDUCommand, LedgerError};
  mod error;
  pub use error::NativeTransportError;
  

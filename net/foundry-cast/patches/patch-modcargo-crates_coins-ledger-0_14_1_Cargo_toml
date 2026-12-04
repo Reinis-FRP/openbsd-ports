@@ -1,6 +1,7 @@
+Index: modcargo-crates/coins-ledger-0.14.1/Cargo.toml
 --- modcargo-crates/coins-ledger-0.14.1/Cargo.toml.orig
 +++ modcargo-crates/coins-ledger-0.14.1/Cargo.toml
-@@ -82,7 +82,7 @@
+@@ -82,7 +82,7 @@ features = [
  [target.'cfg(not(target_arch = "wasm32"))'.dependencies.byteorder]
  version = "1.5"
  
