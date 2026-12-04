@@ -1,0 +1,3 @@
+Solc compiles Solidity contracts to Ethereum Virtual Machine bytecode.
+The executable includes its exact release number so projects can use
+different compiler versions on the same host.
