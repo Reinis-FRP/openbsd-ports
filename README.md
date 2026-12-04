@@ -149,13 +149,8 @@ doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
     libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
 ```
 
-If building as your login user, check `ulimit -Sd`. Compiling `tempo-contracts`
-exceeded a 1.5 GiB data limit. The `pbuild` class allows 16 GiB on the tested builder.
-
-For a hardware check, use the [Agave Ledger setup](net/agave/pkg/README),
-open the Ethereum app on the unlocked device, and run `cast wallet address --ledger`
-as your regular user. Ledger signing was tested with personal messages,
-EIP-712 typed data, and EIP-1559 transactions.
+For Ledger access, follow the [Agave setup](net/agave/pkg/README). Open the
+Ethereum app on the device and run `cast wallet address --ledger` as your regular user.
 
 ## devel/solana-platform-tools
 
