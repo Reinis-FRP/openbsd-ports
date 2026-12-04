@@ -154,7 +154,12 @@ app on the device and run `cast wallet address --ledger` as your regular user.
 
 ## lang/solidity/0.8.39
 
-Build dependencies can be preinstalled with `doas pkg_add cmake-core ninja boost`.
+You can preinstall its build dependencies with this command.
+
+```sh
+doas pkg_add cmake-core ninja boost
+```
+
 The package installs `/usr/local/bin/solc-0.8.39`. With that directory on
 `PATH`, `forge test --offline` can resolve an exact `solc = "0.8.39"` in
 `foundry.toml` or a `pragma solidity 0.8.39;` in the source.
