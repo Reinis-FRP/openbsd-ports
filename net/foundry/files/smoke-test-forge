@@ -27,6 +27,15 @@ run_test() {
 	    "$forge" test --offline --force
 }
 
+expect_rejection() {
+	if run_test > "$work/result" 2>&1 || ! grep -Fq "$1" "$work/result"; then
+		echo "[FAIL] Expected Forge to report '$1'" >&2
+		cat "$work/result" >&2
+		exit 1
+	fi
+	echo "[PASS] $2"
+}
+
 printf '[profile.default]\nsolc = "%s"\n' "$version" > foundry.toml
 run_test > "$work/result"
 grep -F '[PASS] testAddition()' "$work/result"
@@ -39,15 +48,10 @@ grep -F '[PASS] testAddition()' "$work/result"
 # Removing the pinned compiler must produce an offline lookup error.
 rm "$work/bin/solc-$version"
 printf '[profile.default]\nsolc = "%s"\n' "$version" > foundry.toml
-if run_test > "$work/result" 2>&1; then
-	exit 1
-fi
-grep -F "missing solc $version in offline mode" "$work/result"
+expect_rejection "missing solc $version in offline mode" \
+    "Forge rejected the missing compiler in offline mode"
 
 # A different executable renamed to the requested version must fail too.
 ln -s "$solc" "$work/bin/solc-0.0.1"
 printf '[profile.default]\nsolc = "0.0.1"\n' > foundry.toml
-if run_test > "$work/result" 2>&1; then
-	exit 1
-fi
-grep -F 'expected 0.0.1' "$work/result"
+expect_rejection 'expected 0.0.1' "Forge rejected the mislabeled compiler"
