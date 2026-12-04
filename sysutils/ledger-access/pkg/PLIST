@@ -1,0 +1,6 @@
+libexec/ledger-access/
+@bin libexec/ledger-access/ledger-access
+libexec/ledger-access/ledger-rescan
+share/doc/pkg-readmes/${PKGSTEM}
+share/examples/ledger-access/
+share/examples/ledger-access/ledger-hook

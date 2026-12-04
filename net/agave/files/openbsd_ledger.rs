@@ -14,8 +14,8 @@ use {
 };
 
 unsafe extern "C" {
-    fn agave_ledger_wait(fd: c_int, timeout_ms: c_int) -> c_int;
-    fn agave_ledger_product(
+    fn ledger_wait(fd: c_int, timeout_ms: c_int) -> c_int;
+    fn ledger_product(
         fd: c_int,
         vendor: u16,
         model: *mut c_char,
@@ -91,7 +91,7 @@ impl<'a> Discovery<'a> {
     fn next_reply(&mut self, wait_ms: i32) -> Result<Option<Vec<u8>>, RemoteWalletError> {
         loop {
             // Only this reader consumes frames from the exclusively opened uhid file.
-            match unsafe { agave_ledger_wait(self.file.as_raw_fd(), wait_ms) } {
+            match unsafe { ledger_wait(self.file.as_raw_fd(), wait_ms) } {
                 -1 => return Err(hid_error(io::Error::last_os_error())),
                 0 => return Ok(None),
                 _ => {}
@@ -119,7 +119,7 @@ fn identify(file: &File, path: String) -> Option<RemoteWalletInfo> {
     // The C helper uses the system USB headers and NUL-terminates both buffers
     // on success. It verifies the descriptor on this file before any writes.
     let product = unsafe {
-        agave_ledger_product(
+        ledger_product(
             file.as_raw_fd(),
             LEDGER_VID,
             model.as_mut_ptr(),

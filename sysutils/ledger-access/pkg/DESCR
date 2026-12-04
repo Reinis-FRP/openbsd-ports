@@ -1,0 +1,3 @@
+The ledger-access helper grants a local group access to supported Ledger
+wallets through their uhid(4) interface. It includes an example hotplugd(8)
+hook and a rescan script for devices already attached at boot.

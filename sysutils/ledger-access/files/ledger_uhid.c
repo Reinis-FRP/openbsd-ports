@@ -11,7 +11,7 @@
 
 /* Probe the same open file that will carry the Ledger reports. */
 int
-agave_ledger_product(int fd, uint16_t vendor, char *model, char *serial,
+ledger_product(int fd, uint16_t vendor, char *model, char *serial,
     size_t size)
 {
 	struct usb_device_info info;
@@ -49,7 +49,7 @@ out:
 
 /* Return 1 when input is ready, 0 on timeout, or -1 on error. */
 int
-agave_ledger_wait(int fd, int timeout_ms)
+ledger_wait(int fd, int timeout_ms)
 {
 	struct pollfd pfd = { .fd = fd, .events = POLLIN };
 	int ready;

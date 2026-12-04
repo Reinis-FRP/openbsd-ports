@@ -8,11 +8,12 @@ Tested on OpenBSD 8.0-release/amd64.
 
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
-| [net/agave](#netagave) | `agave-4.4.1p7` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
-| [net/foundry-cast](#netfoundry-cast) | `foundry-cast-1.10.0p1` | amd64 | Ethereum Cast CLI with native Ledger support |
+| [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
+| [net/foundry-cast](#netfoundry-cast) | `foundry-cast-1.10.0p2` | amd64 | Ethereum Cast CLI with native Ledger support |
+| [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
-| [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
+| [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2p0` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
 
 ## Build a package
 
@@ -102,13 +103,7 @@ To check the package's library dependencies after packaging, run
 
 ### Runtime notes
 
-- **Ledger access.** The packaged hotplug helper grants a dedicated group
-  access to the Ledger's `uhid(4)` interface. The default is `ledgerusb`.
-  To choose a different name, set `AGAVE_LEDGER_GROUP` in the builder's
-  `/etc/mk.conf` before a clean build. If replacing an active group, unplug
-  the device first and verify its node returns to `root:wheel` mode `0600`.
-  Hook setup is documented in `/usr/local/share/doc/pkg-readmes/agave`.
-  [Package README](net/agave/pkg/README)
+- **Ledger access.** For device permissions, see [sysutils/ledger-access](#sysutilsledger-access).
 - **Local validator.** RPC, WebSocket, and faucet ports (TCP 8899, 8900, and
   9900 by default) listen on all IPv4 interfaces even with
   `--bind-address 127.0.0.1`. Restrict inbound access with PF when testing
@@ -149,10 +144,16 @@ doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
     libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
 ```
 
-For Ledger access, follow the [Agave setup](net/agave/pkg/README). Open the
-Ethereum app on the device and run `cast wallet address --ledger` as your regular user.
+With [Ledger access](#sysutilsledger-access) configured, open the Ethereum
+app on the device and run `cast wallet address --ledger` as your regular user.
 
-**TODO** Move Agave’s Ledger hotplug helper into a package shared by Agave and Cast.
+## sysutils/ledger-access
+
+Install this optional package once for Agave and Cast to grant the `ledgerusb`
+group access to supported Ledger devices. To choose another group, set
+`LEDGER_GROUP` in the builder’s `/etc/mk.conf`. Hook and boot rescan setup are
+documented in `/usr/local/share/doc/pkg-readmes/ledger-access`.
+[Package README](sysutils/ledger-access/pkg/README)
 
 ## devel/solana-platform-tools
 
@@ -205,7 +206,7 @@ doas pkg_add rust cargo-generate-vendor oniguruma zstd
 ### Runtime notes
 
 The CLI uses cargo-build-sbf 4.5.0 with platform-tools 1.57 (architecture v3), Agave
-4.4.1p7 for localnet, host Cargo for IDL generation, and Bash for test scripts.
+4.4.1 for localnet, host Cargo for IDL generation, and Bash for test scripts.
 Leave `RUSTUP_TOOLCHAIN` unset when using packaged Rust.
 The debugger can resolve project sources. The packaged SBF compiler omits
 the Rust standard-library sources.

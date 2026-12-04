@@ -13,14 +13,14 @@ use std::{
 #[link(name = "ledger_uhid", kind = "static")]
 #[link(name = "usbhid")]
 unsafe extern "C" {
-    fn agave_ledger_product(
+    fn ledger_product(
         fd: c_int,
         vendor: u16,
         model: *mut c_char,
         serial: *mut c_char,
         size: usize,
     ) -> c_int;
-    fn agave_ledger_wait(fd: c_int, timeout_ms: c_int) -> c_int;
+    fn ledger_wait(fd: c_int, timeout_ms: c_int) -> c_int;
 }
 
 pub(super) fn devices() -> io::Result<impl Iterator<Item = File>> {
@@ -43,7 +43,7 @@ pub(super) fn devices() -> io::Result<impl Iterator<Item = File>> {
         let mut model = [0; 128];
         let mut serial = [0; 128];
         let product = unsafe {
-            agave_ledger_product(
+            ledger_product(
                 file.as_raw_fd(),
                 0x2c97,
                 model.as_mut_ptr(),
@@ -56,7 +56,7 @@ pub(super) fn devices() -> io::Result<impl Iterator<Item = File>> {
 }
 
 fn ready(file: &File, timeout_ms: i32) -> io::Result<bool> {
-    match unsafe { agave_ledger_wait(file.as_raw_fd(), timeout_ms) } {
+    match unsafe { ledger_wait(file.as_raw_fd(), timeout_ms) } {
         -1 => Err(io::Error::last_os_error()),
         n => Ok(n > 0),
     }

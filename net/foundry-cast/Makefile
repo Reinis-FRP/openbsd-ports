@@ -4,7 +4,7 @@ COMMENT =		Ethereum command-line client with Ledger wallet support
 
 V =			1.10.0
 PKGNAME =		foundry-cast-${V}
-REVISION =		1
+REVISION =		2
 DIST_TUPLE =		github foundry-rs foundry v${V} .
 
 # Cargo.lock pins two revisions of foundry-core. Keep each checkout separate.
@@ -55,7 +55,7 @@ MODCARGO_ENV +=		LIBCLANG_PATH=${LOCALBASE}/llvm${MODCLANG_VERSION}/lib \
 .include "crates.inc"
 
 LEDGER_CRATE =		${MODCARGO_VENDOR_DIR}/coins-ledger-0.14.1
-AGAVE_FILES =		${.CURDIR}/../agave/files
+LEDGER_FILES =		${.CURDIR}/../../sysutils/ledger-access/files
 
 post-patch:
 	${INSTALL_DATA} ${FILESDIR}/openbsd.rs ${FILESDIR}/openbsd_test.rs \
@@ -66,7 +66,7 @@ post-configure:
 
 pre-build:
 	${CC} ${CPPFLAGS} ${CFLAGS} -c -o ${WRKDIR}/ledger_uhid.o \
-	    ${AGAVE_FILES}/ledger_uhid.c
+	    ${LEDGER_FILES}/ledger_uhid.c
 	${AR} rcs ${WRKDIR}/libledger_uhid.a ${WRKDIR}/ledger_uhid.o
 
 do-install:

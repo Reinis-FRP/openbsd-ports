@@ -1,2 +1,0 @@
-#!/bin/sh
-${TRUEPREFIX}/libexec/agave/ledger-access "${0##*/}" "$1" "$2"

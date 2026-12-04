@@ -1,0 +1,2 @@
+#!/bin/sh
+${TRUEPREFIX}/libexec/ledger-access/ledger-access "${0##*/}" "$1" "$2"

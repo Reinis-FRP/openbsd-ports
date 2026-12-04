@@ -94,8 +94,8 @@ main(int argc, char **argv)
 	    snprintf(path, sizeof(path), _PATH_DEV "%s", argv[3]) >=
 	    (int)sizeof(path))
 		return 0;
-	if ((gr = getgrnam(AGAVE_LEDGER_GROUP)) == NULL || gr->gr_gid == 0)
-		errx(1, "a dedicated %s group is required", AGAVE_LEDGER_GROUP);
+	if ((gr = getgrnam(LEDGER_GROUP)) == NULL || gr->gr_gid == 0)
+		errx(1, "a dedicated %s group is required", LEDGER_GROUP);
 	group = gr->gr_gid;
 	if (open(_PATH_LEDGER_LOCK, O_CREAT | O_RDWR | O_NOFOLLOW |
 	    O_EXLOCK | O_CLOEXEC, 0600) == -1)
@@ -132,7 +132,7 @@ main(int argc, char **argv)
 	if (opened.st_dev != st.st_dev || opened.st_ino != st.st_ino ||
 	    !S_ISCHR(opened.st_mode))
 		return 0;
-	product = agave_ledger_product(fd, 0x2c97, model, serial,
+	product = ledger_product(fd, 0x2c97, model, serial,
 	    sizeof(model));
 	if (supported_product(product)) {
 		if (fchown(fd, 0, group) == -1 || fchmod(fd, 0660) == -1)
