@@ -141,10 +141,7 @@ access. A successful read prints the wallet's public key.
 
 ## net/foundry-cast
 
-Use the standard `make build`, `make test` and `make package` targets in
-`net/foundry-cast`. The port fetches the pinned Foundry v1.10.0 source and
-its locked Cargo dependencies. To preinstall build dependencies on a fresh
-builder, run this from the port directory:
+To preinstall build dependencies, run this in `net/foundry-cast`.
 
 ```sh
 llvm_port=/usr/ports/devel/llvm/$(make show=MODCLANG_VERSION)
@@ -152,20 +149,13 @@ doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
     libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
 ```
 
-If building as your login user, check the shell’s soft data limit with
-`ulimit -Sd`. Rust ran out of memory compiling `tempo-contracts` at 1.5 GiB.
-The standard `pbuild` login class has a 16 GiB soft limit on this builder.
+If building as your login user, check `ulimit -Sd`. Compiling `tempo-contracts`
+exceeded a 1.5 GiB data limit. The `pbuild` class allows 16 GiB on the tested builder.
 
-With the existing Agave Ledger hotplug setup, unlock the Ledger, open the
-Ethereum app, and use the packaged binary from your regular account:
-
-```sh
-/usr/local/bin/cast wallet address --ledger
-```
-
-To check repeated discovery, run the command several times with the device
-still plugged in. Cast retries an unanswered Ethereum app configuration
-request after one and two seconds, then waits up to five more seconds.
+For a hardware check, use the [Agave Ledger setup](net/agave/pkg/README),
+open the Ethereum app on the unlocked device, and run `cast wallet address --ledger`
+as your regular user. Ledger signing was tested with personal messages,
+EIP-712 typed data, and EIP-1559 transactions.
 
 ## devel/solana-platform-tools
 
