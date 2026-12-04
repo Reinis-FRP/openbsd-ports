@@ -1,0 +1,53 @@
+Enable the native waitid(2) binding needed by the Forge file watcher.
+
+Index: modcargo-crates/nix-0.31.3/src/sys/wait.rs
+--- modcargo-crates/nix-0.31.3/src/sys/wait.rs.orig
++++ modcargo-crates/nix-0.31.3/src/sys/wait.rs
+@@ -28,6 +28,7 @@
+                   apple_targets,
+                   target_os = "freebsd",
+                   target_os = "haiku",
++                  target_os = "openbsd",
+                   target_os = "redox",
+                   target_os = "netbsd"))]
+         WEXITED;
+@@ -40,6 +41,7 @@
+                   apple_targets,
+                   target_os = "freebsd",
+                   target_os = "haiku",
++                  target_os = "openbsd",
+                   target_os = "redox",
+                   target_os = "netbsd"))]
+         WSTOPPED;
+@@ -48,6 +50,7 @@
+                   apple_targets,
+                   target_os = "freebsd",
+                   target_os = "haiku",
++                  target_os = "openbsd",
+                   target_os = "redox",
+                   target_os = "netbsd"))]
+         WNOWAIT;
+@@ -242,6 +245,7 @@
+         target_os = "android",
+         target_os = "freebsd",
+         target_os = "haiku",
++        target_os = "openbsd",
+         all(target_os = "linux", not(target_env = "uclibc")),
+     ))]
+     unsafe fn from_siginfo(siginfo: &libc::siginfo_t) -> Result<WaitStatus> {
+@@ -327,6 +331,7 @@
+     target_os = "android",
+     target_os = "freebsd",
+     target_os = "haiku",
++    target_os = "openbsd",
+     all(target_os = "linux", not(target_env = "uclibc")),
+ ))]
+ #[derive(Debug)]
+@@ -355,6 +360,7 @@
+     target_os = "android",
+     target_os = "freebsd",
+     target_os = "haiku",
++    target_os = "openbsd",
+     all(target_os = "linux", not(target_env = "uclibc")),
+ ))]
+ pub fn waitid(id: Id, flags: WaitPidFlag) -> Result<WaitStatus> {

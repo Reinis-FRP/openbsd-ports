@@ -1,0 +1,53 @@
+#!/bin/sh
+set -eu
+
+forge=$(realpath "$1")
+solc=$(realpath "$2")
+version=$(basename "$2" | sed 's/^solc-//')
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+mkdir -p "$work/bin" "$work/home" "$work/project/test"
+ln -s "$solc" "$work/bin/solc-$version"
+cd "$work/project"
+
+cat > test/Counter.t.sol <<END
+// SPDX-License-Identifier: MIT
+pragma solidity $version;
+
+contract CounterTest {
+    function testAddition() public pure {
+        assert(uint256(1) + 2 == 3);
+    }
+}
+END
+
+run_test() {
+	env -i HOME="$work/home" PATH="$work/bin:/usr/bin:/bin" \
+	    "$forge" test --offline --force
+}
+
+printf '[profile.default]\nsolc = "%s"\n' "$version" > foundry.toml
+run_test > "$work/result"
+grep -F '[PASS] testAddition()' "$work/result"
+
+# Resolve the exact source pragma without a project-wide compiler setting.
+printf '[profile.default]\n' > foundry.toml
+run_test > "$work/result"
+grep -F '[PASS] testAddition()' "$work/result"
+
+# Removing the pinned compiler must produce an offline lookup error.
+rm "$work/bin/solc-$version"
+printf '[profile.default]\nsolc = "%s"\n' "$version" > foundry.toml
+if run_test > "$work/result" 2>&1; then
+	exit 1
+fi
+grep -F "missing solc $version in offline mode" "$work/result"
+
+# A different executable renamed to the requested version must fail too.
+ln -s "$solc" "$work/bin/solc-0.0.1"
+printf '[profile.default]\nsolc = "0.0.1"\n' > foundry.toml
+if run_test > "$work/result" 2>&1; then
+	exit 1
+fi
+grep -F 'expected 0.0.1' "$work/result"

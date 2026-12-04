@@ -1,0 +1,2 @@
+Forge builds, tests and deploys Solidity contracts. On OpenBSD it can
+resolve project compiler versions using versioned solc executables.

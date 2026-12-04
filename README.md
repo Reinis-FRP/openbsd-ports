@@ -9,7 +9,8 @@ Tested on OpenBSD 8.0-release/amd64.
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
-| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p4`, `foundry-anvil-1.10.0` | amd64 | Ethereum Cast CLI with native Ledger support and Anvil local development node |
+| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p5`, `foundry-anvil-1.10.0p1`, `foundry-forge-1.10.0` | amd64 | Ethereum CLI, local development node, and contract build and test tools |
+| [lang/solidity/0.8.39](#langsolidity0839) | `solc0.8.39-0.8.39` | amd64 (tested) | Versioned Solidity compiler |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
@@ -144,11 +145,19 @@ doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
     libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
 ```
 
-Cast and Anvil build together and install separately. To select the Anvil
-archive for signing and installation, use `pkgfile=$(make show=PKGFILE-anvil)`.
+Cast, Anvil and Forge build together and install separately. Select an archive
+with `make show=PKGFILE-cast`, `make show=PKGFILE-anvil` or `make show=PKGFILE-forge`.
+The Forge regression test uses the [Solidity 0.8.39 package](#langsolidity0839).
 
 With [Ledger access](#sysutilsledger-access) configured, open the Ethereum
 app on the device and run `cast wallet address --ledger` as your regular user.
+
+## lang/solidity/0.8.39
+
+Build dependencies can be preinstalled with `doas pkg_add cmake-core ninja boost`.
+The package installs `/usr/local/bin/solc-0.8.39`. With that directory on
+`PATH`, `forge test --offline` can resolve an exact `solc = "0.8.39"` in
+`foundry.toml` or a `pragma solidity 0.8.39;` in the source.
 
 ## sysutils/ledger-access
 

@@ -1,0 +1,81 @@
+Discover versioned OpenBSD solc executables alongside user-managed SVM compilers.
+
+Index: git/foundry-core-989f05e23c64b5a96c62ea962191eb1af74a2804/crates/compilers/crates/compilers/src/compilers/solc/compiler.rs
+--- git/foundry-core-989f05e23c64b5a96c62ea962191eb1af74a2804/crates/compilers/crates/compilers/src/compilers/solc/compiler.rs.orig
++++ git/foundry-core-989f05e23c64b5a96c62ea962191eb1af74a2804/crates/compilers/crates/compilers/src/compilers/solc/compiler.rs
+@@ -229,10 +229,23 @@
+             version.clone()
+         };
+         let solc = svm::version_binary(&version.to_string());
+-        if !solc.is_file() {
+-            return Ok(None);
++        if solc.is_file() {
++            return Ok(Some(Self::new_with_version(&solc, version)));
+         }
+-        Ok(Some(Self::new_with_version(&solc, version)))
++        #[cfg(target_os = "openbsd")]
++        for dir in solc_search_dirs() {
++            let path = dir.join(format!("solc-{version}"));
++            if is_solc_executable(&path) {
++                let compiler = Self::new(&path)?;
++                if !compiler.version.cmp_precedence(&version).is_eq() {
++                    return Err(SolcError::msg(format!(
++                        "{} reports {}, expected {version}", path.display(), compiler.version
++                    )));
++                }
++                return Ok(Some(compiler));
++            }
++        }
++        Ok(None)
+     }
+ 
+     /// Returns the directory in which [svm](https://github.com/roynalnaruto/svm-rs) stores all versions
+@@ -258,7 +271,28 @@
+     /// Returns the list of all solc instances installed at `SVM_HOME`
+     #[cfg(feature = "svm-solc")]
+     pub fn installed_versions() -> Vec<Version> {
+-        svm::installed_versions().unwrap_or_default()
++        let versions = svm::installed_versions().unwrap_or_default();
++        #[cfg(target_os = "openbsd")]
++        let versions = {
++            let mut versions = versions;
++            for dir in solc_search_dirs() {
++                if let Ok(entries) = std::fs::read_dir(dir) {
++                    for entry in entries.flatten() {
++                        let name = entry.file_name();
++                        if let Some(version) = name.to_str().and_then(|s| s.strip_prefix("solc-"))
++                            && let Ok(version) = Version::parse(version)
++                            && is_solc_executable(&entry.path())
++                        {
++                            versions.push(version);
++                        }
++                    }
++                }
++            }
++            versions.sort();
++            versions.dedup();
++            versions
++        };
++        versions
+     }
+ 
+     /// Returns the list of all versions that are available to download
+@@ -616,6 +650,18 @@
+ 
+         Ok(solc)
+     }
++}
++
++#[cfg(all(feature = "svm-solc", target_os = "openbsd"))]
++fn is_solc_executable(path: &Path) -> bool {
++    use std::os::unix::fs::PermissionsExt;
++    path.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
++}
++
++#[cfg(all(feature = "svm-solc", target_os = "openbsd"))]
++fn solc_search_dirs() -> Vec<PathBuf> {
++    let path = std::env::var_os("PATH").unwrap_or_default();
++    std::env::split_paths(&path).filter(|dir| dir.is_absolute()).collect()
+ }
+ 
+ fn absolute_path(cwd: &Path, path: &Path) -> PathBuf {
