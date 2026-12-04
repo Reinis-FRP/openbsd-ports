@@ -152,6 +152,8 @@ doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
 For Ledger access, follow the [Agave setup](net/agave/pkg/README). Open the
 Ethereum app on the device and run `cast wallet address --ledger` as your regular user.
 
+**TODO** Move Agave’s Ledger hotplug helper into a package shared by Agave and Cast.
+
 ## devel/solana-platform-tools
 
 This port builds Anza's v1.57 SBF compiler and target libraries.
