@@ -15,15 +15,19 @@ PERMIT_PACKAGE =	Yes
 
 SITES =			https://github.com/argotorg/solidity/releases/download/v${V}/
 
-MODULES =		devel/cmake
 COMPILER =		base-clang ports-gcc
+MODULES =		devel/cmake
+
 BUILD_DEPENDS =		devel/boost
+
 CONFIGURE_ARGS =	-DCCACHE=OFF -DSOLC_LINK_STATIC=ON -DTESTS=OFF
 
 ALL_TARGET =		solc
 SUBST_VARS =		V
 
 do-test:
+	readelf -l -d ${WRKBUILD}/solc/solc > ${WRKBUILD}/solc.readelf
+	! grep -E 'INTERP|\(NEEDED\)' ${WRKBUILD}/solc.readelf
 	${WRKBUILD}/solc/solc --version | grep -F 'Version: ${V}+commit.'
 	printf '%s\n' '// SPDX-License-Identifier: MIT' \
 	    'pragma solidity ${V}; contract C {}' | \

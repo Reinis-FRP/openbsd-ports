@@ -6,7 +6,7 @@ COMMENT-forge =		Ethereum smart contract build and test tool
 COMMENT-chisel =	interactive Solidity shell
 
 V =			1.10.0
-DISTNAME =		foundry-${V}
+SOLC_V =		0.8.39
 MULTI_PACKAGES =	-cast -anvil -forge -chisel
 SUBPACKAGE ?=		-cast
 REVISION-cast =		6
@@ -50,8 +50,8 @@ BUILD_DEPENDS +=	devel/cmake/core devel/gmake lang/python/3
 LIB_DEPENDS =		archivers/zstd databases/sqlite3
 LIB_DEPENDS-cast =	${LIB_DEPENDS} devel/libusb1
 LIB_DEPENDS-forge =	${LIB_DEPENDS-cast}
-RUN_DEPENDS-chisel =	lang/solidity/0.8.39
-TEST_DEPENDS =		lang/solidity/0.8.39
+RUN_DEPENDS-chisel =	lang/solidity/${SOLC_V}
+TEST_DEPENDS =		lang/solidity/${SOLC_V}
 
 CONFIGURE_STYLE =	cargo
 
@@ -71,7 +71,7 @@ MODCARGO_ENV +=		LIBCLANG_PATH=${LOCALBASE}/llvm${MODCLANG_VERSION}/lib \
 
 LEDGER_CRATE =		${MODCARGO_VENDOR_DIR}/coins-ledger-0.14.1
 LEDGER_FILES =		${.CURDIR}/../../sysutils/ledger-access/files
-TEST_SOLC =		${LOCALBASE}/bin/solc-0.8.39
+TEST_SOLC =		${LOCALBASE}/bin/solc-${SOLC_V}
 
 post-patch:
 	${INSTALL_DATA} ${FILESDIR}/openbsd.rs ${FILESDIR}/openbsd_test.rs \

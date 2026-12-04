@@ -1,4 +1,4 @@
-Cast does not install solc. Use the offline release list during the build.
+Use the offline release list. Upstream does not publish OpenBSD solc binaries.
 
 Index: modcargo-crates/svm-rs-builds-0.5.30/build.rs
 --- modcargo-crates/svm-rs-builds-0.5.30/build.rs.orig
