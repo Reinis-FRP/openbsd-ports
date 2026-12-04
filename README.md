@@ -9,7 +9,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
-| [net/foundry-cast](#netfoundry-cast) | `foundry-cast-1.10.0p2` | amd64 | Ethereum Cast CLI with native Ledger support |
+| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p3`, `foundry-anvil-1.10.0` | amd64 | Ethereum Cast CLI with native Ledger support and Anvil local development node |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
@@ -134,15 +134,18 @@ For an optional hardware check, unlock the Ledger, open its Solana app, and
 run `solana-keygen pubkey usb://ledger` from the account configured for Ledger
 access. A successful read prints the wallet's public key.
 
-## net/foundry-cast
+## net/foundry
 
-To preinstall build dependencies, run this in `net/foundry-cast`.
+To preinstall build dependencies, run this in `net/foundry`.
 
 ```sh
 llvm_port=/usr/ports/devel/llvm/$(make show=MODCLANG_VERSION)
 doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
     libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
 ```
+
+Cast and Anvil build together and install separately. To select the Anvil
+archive for signing and installation, use `pkgfile=$(make show=PKGFILE-anvil)`.
 
 With [Ledger access](#sysutilsledger-access) configured, open the Ethereum
 app on the device and run `cast wallet address --ledger` as your regular user.

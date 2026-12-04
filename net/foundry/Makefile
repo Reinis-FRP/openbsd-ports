@@ -1,10 +1,14 @@
 ONLY_FOR_ARCHS =	amd64
 
-COMMENT =		Ethereum command-line client with Ledger wallet support
+COMMENT-main =		Ethereum command-line client with Ledger wallet support
+COMMENT-anvil =		local Ethereum node for development and testing
 
 V =			1.10.0
-PKGNAME =		foundry-cast-${V}
-REVISION =		2
+DISTNAME =		foundry-${V}
+MULTI_PACKAGES =	-main -anvil
+PKGNAME-main =		foundry-cast-${V}
+REVISION-main =		3
+PKGNAME-anvil =		foundry-anvil-${V}
 DIST_TUPLE =		github foundry-rs foundry v${V} .
 
 # Cargo.lock pins two revisions of foundry-core. Keep each checkout separate.
@@ -32,20 +36,22 @@ CATEGORIES =		net
 # MIT or Apache-2.0
 PERMIT_PACKAGE =	Yes
 
-WANTLIB +=		${MODCARGO_WANTLIB} m sqlite3 usb-1.0 usbhid zstd
+WANTLIB =		${MODCARGO_WANTLIB} m sqlite3 zstd
+WANTLIB-main =		${WANTLIB} usb-1.0 usbhid
 
 MODULES =		devel/cargo lang/clang
 MODCLANG_COMPILER_LINKS = No
 
 BUILD_DEPENDS +=	devel/cmake/core devel/gmake lang/python/3
-LIB_DEPENDS =		archivers/zstd databases/sqlite3 devel/libusb1
+LIB_DEPENDS =		archivers/zstd databases/sqlite3
+LIB_DEPENDS-main =	${LIB_DEPENDS} devel/libusb1
 
 CONFIGURE_STYLE =	cargo
 
 MODCARGO_RUSTFLAGS +=	-Lnative=${WRKDIR}
 MODCARGO_NO_DEFAULT_FEATURES = Yes
-MODCARGO_FEATURES =	cast/optimism
-MODCARGO_BUILD_ARGS =	--frozen -p cast --bin cast
+MODCARGO_FEATURES =	cast/optimism anvil/cli anvil/optimism anvil/js-tracer
+MODCARGO_BUILD_ARGS =	--frozen -p cast --bin cast -p anvil --bin anvil
 MODCARGO_ENV +=		LIBCLANG_PATH=${LOCALBASE}/llvm${MODCLANG_VERSION}/lib \
 			LD_LIBRARY_PATH=${LOCALBASE}/llvm${MODCLANG_VERSION}/lib \
 			TAG_NAME=v${V} \
@@ -70,7 +76,7 @@ pre-build:
 	${AR} rcs ${WRKDIR}/libledger_uhid.a ${WRKDIR}/ledger_uhid.o
 
 do-install:
-	${INSTALL_PROGRAM} ${MODCARGO_TARGET_DIR}/release/cast ${PREFIX}/bin/
+	${INSTALL_PROGRAM} ${MODCARGO_TARGET_DIR}/release/{cast,anvil} ${PREFIX}/bin/
 
 # Build the transport unit tests against the same lockfile as Cast.
 do-test:
@@ -78,5 +84,7 @@ do-test:
 	    --crate-type bin -- --test
 	${MODCARGO_TARGET_DIR}/debug/coins_ledger
 	sh ${FILESDIR}/smoke-test ${MODCARGO_TARGET_DIR}/release/cast
+	sh ${FILESDIR}/smoke-test-anvil ${MODCARGO_TARGET_DIR}/release/anvil \
+	    ${MODCARGO_TARGET_DIR}/release/cast
 
 .include <bsd.port.mk>

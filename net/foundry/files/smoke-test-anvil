@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+
+anvil=$1
+cast=$2
+log=$(mktemp)
+pid=
+cleanup() {
+	if [ -n "$pid" ]; then
+		kill "$pid" 2>/dev/null || true
+		wait "$pid" 2>/dev/null || true
+	fi
+	rm -f "$log"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+"$anvil" --host 127.0.0.1 --port 0 --chain-id 31337 --no-mining \
+    --accounts 0 >"$log" 2>&1 &
+pid=$!
+for i in $(jot 30); do
+	listen=$(sed -n 's/^Listening on \(127\.0\.0\.1:[0-9][0-9]*\)$/\1/p' "$log")
+	[ -z "$listen" ] || break
+	kill -0 "$pid" 2>/dev/null || break
+	sleep 1
+done
+if [ -z "$listen" ]; then
+	cat "$log" >&2
+	exit 1
+fi
+
+export ETH_RPC_URL="http://$listen"
+test "$("$cast" chain-id)" = 31337
+# Run EVM bytecode that stores 42 in memory and returns the 32-byte word.
+word=$("$cast" call --create 0x602a60005260206000f3)
+test "$("$cast" to-dec "$word")" = 42
+test "$("$cast" block-number)" = 0
+"$cast" rpc evm_mine >/dev/null
+test "$("$cast" block-number)" = 1

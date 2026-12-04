@@ -1,0 +1,2 @@
+Anvil is Foundry's local Ethereum JSON-RPC node for developing and testing
+smart contracts. It supports mining on demand and forking a remote chain.
