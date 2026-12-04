@@ -10,7 +10,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
 | [net/foundry](#netfoundry) | `foundry-cast-1.10.0p5`, `foundry-anvil-1.10.0p1`, `foundry-forge-1.10.0` | amd64 | Ethereum CLI, local development node, and contract build and test tools |
-| [lang/solidity/0.8.39](#langsolidity0839) | `solc0.8.39-0.8.39` | amd64 (tested) | Versioned Solidity compiler |
+| [lang/solidity/0.8.39](#langsolidity0839) | `solc0.8.39-0.8.39p0` | amd64 (tested) | Statically linked Solidity compiler |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |

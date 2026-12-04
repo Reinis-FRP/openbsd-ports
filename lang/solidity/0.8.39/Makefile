@@ -5,6 +5,7 @@ COMMENT =		Solidity compiler for the Ethereum Virtual Machine
 V =			0.8.39
 DISTNAME =		solidity_${V}
 PKGNAME =		solc${V}-${V}
+REVISION =		0
 CATEGORIES =		lang
 
 HOMEPAGE =		https://soliditylang.org/
@@ -12,15 +13,12 @@ HOMEPAGE =		https://soliditylang.org/
 # GPLv3+
 PERMIT_PACKAGE =	Yes
 
-WANTLIB =		${COMPILER_LIBCXX} boost_atomic-mt boost_container-mt \
-			boost_filesystem-mt boost_program_options-mt c m
-
 SITES =			https://github.com/argotorg/solidity/releases/download/v${V}/
 
 MODULES =		devel/cmake
 COMPILER =		base-clang ports-gcc
-LIB_DEPENDS =		devel/boost
-CONFIGURE_ARGS =	-DBoost_USE_STATIC_LIBS=OFF -DCCACHE=OFF -DTESTS=OFF
+BUILD_DEPENDS =		devel/boost
+CONFIGURE_ARGS =	-DCCACHE=OFF -DSOLC_LINK_STATIC=ON -DTESTS=OFF
 
 ALL_TARGET =		solc
 SUBST_VARS =		V
