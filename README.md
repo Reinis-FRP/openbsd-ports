@@ -9,7 +9,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | Port | Package | Architecture | Contents |
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
-| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p5`, `foundry-anvil-1.10.0p1`, `foundry-forge-1.10.0` | amd64 | Ethereum CLI, local development node, and contract build and test tools |
+| [net/foundry](#netfoundry) | `foundry-cast-1.10.0p6`, `foundry-anvil-1.10.0p2`, `foundry-forge-1.10.0p0`, `foundry-chisel-1.10.0` | amd64 | Ethereum CLI, local node, contract build and test tools, and Solidity REPL |
 | [lang/solidity/0.8.39](#langsolidity0839) | `solc0.8.39-0.8.39p0` | amd64 (tested) | Statically linked Solidity compiler |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
@@ -145,9 +145,9 @@ doas pkg_add rust cargo-generate-vendor cmake-core gmake python%3 sqlite3 zstd \
     libusb1-- "$(make -C "$llvm_port" show=FULLPKGNAME)"
 ```
 
-Cast, Anvil and Forge build together and install separately. Select an archive
-with `make show=PKGFILE-cast`, `make show=PKGFILE-anvil` or `make show=PKGFILE-forge`.
-The Forge regression test uses the [Solidity 0.8.39 package](#langsolidity0839).
+Cast, Anvil, Forge and Chisel build together and install separately. Select an
+archive with `make show=PKGFILE-<tool>`, for example `make show=PKGFILE-chisel`.
+Chisel and the Forge regression test use the [Solidity 0.8.39 package](#langsolidity0839).
 
 With [Ledger access](#sysutilsledger-access) configured, open the Ethereum
 app on the device and run `cast wallet address --ledger` as your regular user.

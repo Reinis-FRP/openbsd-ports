@@ -3,13 +3,15 @@ ONLY_FOR_ARCHS =	amd64
 COMMENT-cast =		Ethereum command-line client with Ledger wallet support
 COMMENT-anvil =		local Ethereum node for development and testing
 COMMENT-forge =		Ethereum smart contract build and test tool
+COMMENT-chisel =	interactive Solidity shell
 
 V =			1.10.0
 DISTNAME =		foundry-${V}
-MULTI_PACKAGES =	-cast -anvil -forge
+MULTI_PACKAGES =	-cast -anvil -forge -chisel
 SUBPACKAGE ?=		-cast
-REVISION-cast =		5
-REVISION-anvil =	1
+REVISION-cast =		6
+REVISION-anvil =	2
+REVISION-forge =	0
 DIST_TUPLE =		github foundry-rs foundry v${V} .
 
 # Cargo.lock pins two revisions of foundry-core. Keep each checkout separate.
@@ -48,6 +50,7 @@ BUILD_DEPENDS +=	devel/cmake/core devel/gmake lang/python/3
 LIB_DEPENDS =		archivers/zstd databases/sqlite3
 LIB_DEPENDS-cast =	${LIB_DEPENDS} devel/libusb1
 LIB_DEPENDS-forge =	${LIB_DEPENDS-cast}
+RUN_DEPENDS-chisel =	lang/solidity/0.8.39
 TEST_DEPENDS =		lang/solidity/0.8.39
 
 CONFIGURE_STYLE =	cargo
@@ -55,9 +58,9 @@ CONFIGURE_STYLE =	cargo
 MODCARGO_RUSTFLAGS +=	-Lnative=${WRKDIR}
 MODCARGO_NO_DEFAULT_FEATURES = Yes
 MODCARGO_FEATURES =	cast/optimism anvil/cli anvil/optimism anvil/js-tracer \
-			forge/optimism
+			forge/optimism chisel/optimism
 MODCARGO_BUILD_ARGS =	--frozen -p cast --bin cast -p anvil --bin anvil \
-			-p forge --bin forge
+			-p forge --bin forge -p chisel --bin chisel
 MODCARGO_ENV +=		LIBCLANG_PATH=${LOCALBASE}/llvm${MODCLANG_VERSION}/lib \
 			LD_LIBRARY_PATH=${LOCALBASE}/llvm${MODCLANG_VERSION}/lib \
 			TAG_NAME=v${V} \
@@ -83,7 +86,7 @@ pre-build:
 	${AR} rcs ${WRKDIR}/libledger_uhid.a ${WRKDIR}/ledger_uhid.o
 
 do-install:
-	${INSTALL_PROGRAM} ${MODCARGO_TARGET_DIR}/release/{cast,anvil,forge} \
+	${INSTALL_PROGRAM} ${MODCARGO_TARGET_DIR}/release/{cast,anvil,forge,chisel} \
 	    ${PREFIX}/bin/
 
 # Build the transport unit tests against the same lockfile as Cast.
@@ -95,6 +98,8 @@ do-test:
 	sh ${FILESDIR}/smoke-test-anvil ${MODCARGO_TARGET_DIR}/release/anvil \
 	    ${MODCARGO_TARGET_DIR}/release/cast
 	sh ${FILESDIR}/smoke-test-forge ${MODCARGO_TARGET_DIR}/release/forge \
+	    ${TEST_SOLC}
+	sh ${FILESDIR}/smoke-test-chisel ${MODCARGO_TARGET_DIR}/release/chisel \
 	    ${TEST_SOLC}
 
 .include <bsd.port.mk>

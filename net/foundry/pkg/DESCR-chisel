@@ -1,0 +1,2 @@
+Chisel is an interactive Solidity shell. It compiles expressions with
+solc and evaluates them in a local Ethereum virtual machine.

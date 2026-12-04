@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+chisel=$(realpath "$1")
+solc=$(realpath "$2")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+mkdir -p "$work/bin" "$work/home"
+ln -s "$solc" "$work/bin/$(basename "$2")"
+cd "$work"
+
+run_chisel() {
+	env -i HOME="$work/home" PATH="$work/bin:/usr/bin:/bin" \
+	    "$chisel" --offline "$@"
+}
+
+# Discover the versioned compiler without a project configuration.
+run_chisel eval 'uint256(6) * 7' > result
+grep -E 'Decimal: 42$' result
+
+# Preserve a declaration across inputs in the same REPL session.
+printf '%s\n' 'uint256 x = 40;' 'x + 3' '!quit' | run_chisel > result
+grep -E 'Decimal: 43$' result
