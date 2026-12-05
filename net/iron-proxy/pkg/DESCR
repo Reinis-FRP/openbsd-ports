@@ -1,0 +1,4 @@
+iron-proxy is a configurable egress proxy for untrusted workloads. It
+can restrict outbound requests by destination, terminate TLS, and replace
+placeholder credentials with real credentials for authorized upstreams.
+Paradigm's Centaur uses it to mediate agent sandbox traffic.

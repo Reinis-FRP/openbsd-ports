@@ -1,0 +1,18 @@
+The relay can close its end of net.Pipe as soon as it reads the header.
+Set the read deadline before the write so the test observes EOF reliably.
+
+Index: internal/postgres/relay_test.go
+--- internal/postgres/relay_test.go.orig
++++ internal/postgres/relay_test.go
+@@ -118,10 +118,10 @@
+ 	header[0] = 'Q'
+ 	// The protocol length includes its own four bytes, but not the message type.
+ 	binary.BigEndian.PutUint32(header[1:], uint32(maxFrontendMessageBodyLen+5))
++	require.NoError(t, client.SetReadDeadline(time.Now().Add(time.Second)))
+ 	_, err := client.Write(header)
+ 	require.NoError(t, err)
+ 
+-	require.NoError(t, client.SetReadDeadline(time.Now().Add(time.Second)))
+ 	_, err = client.Read(make([]byte, 1))
+ 	require.ErrorIs(t, err, io.EOF)
+ 

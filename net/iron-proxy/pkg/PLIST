@@ -1,0 +1,15 @@
+@newgroup _ironproxy:990
+@newuser _ironproxy:990:_ironproxy::iron-proxy daemon:/var/empty:/sbin/nologin
+@rcscript ${RCDIR}/iron_proxy
+@group _ironproxy
+@mode 750
+@sample ${SYSCONFDIR}/iron-proxy/
+@group
+@mode
+@bin bin/iron-proxy
+share/doc/pkg-readmes/${PKGSTEM}
+share/examples/iron-proxy/
+share/examples/iron-proxy/proxy.yaml
+@group _ironproxy
+@mode 640
+@sample ${SYSCONFDIR}/iron-proxy/proxy.yaml

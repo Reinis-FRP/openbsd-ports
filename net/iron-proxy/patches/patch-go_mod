@@ -1,0 +1,9 @@
+Index: go.mod
+--- go.mod.orig
++++ go.mod
+@@ -142,4 +142,4 @@
+ 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260819154853-08b0e4226688 // indirect
+ )
+ 
+-replace github.com/1password/onepassword-sdk-go => github.com/ironsh/onepassword-sdk-go v0.0.0-20260430210150-17395b1aedb5
++replace github.com/1password/onepassword-sdk-go => ./onepassword-sdk-go

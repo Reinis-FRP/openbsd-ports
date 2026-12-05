@@ -1,0 +1,30 @@
++-----------------------------------------------------------------------
+| Running ${PKGSTEM} on OpenBSD
++-----------------------------------------------------------------------
+
+The sample runs a standalone proxy on loopback. Edit
+${SYSCONFDIR}/iron-proxy/proxy.yaml to allow the destinations your clients
+need. The initial empty allowlist denies all destinations.
+
+Before first startup, provide a CA certificate and matching private key.
+To create a new CA for this instance, run the following as root in the
+configuration directory.
+
+    # cd ${SYSCONFDIR}/iron-proxy
+    # ${TRUEPREFIX}/bin/iron-proxy generate-ca -outdir .
+    # chgrp _ironproxy ca.key
+    # chmod 640 ca.key
+
+Give clients a copy of ca.crt and configure them to trust it. Keep ca.key
+on the proxy host. The _ironproxy service account needs read access to it.
+
+    # rcctl enable iron_proxy
+    # rcctl start iron_proxy
+
+Clients can use http://127.0.0.1:8080 for both HTTP_PROXY and HTTPS_PROXY.
+The health endpoint is http://127.0.0.1:9090/healthz. Use
+"rcctl restart iron_proxy" after editing the standalone configuration.
+
+To enforce egress policy for an untrusted client, its network configuration
+must restrict outbound access to the proxy. Centaur supplies this isolation
+and provisions its CA and credentials through its own deployment.

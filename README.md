@@ -10,6 +10,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
 | [net/foundry](#netfoundry) | `foundry-cast-1.10.0p6`, `foundry-anvil-1.10.0p2`, `foundry-forge-1.10.0p0`, `foundry-chisel-1.10.0` | amd64 | Ethereum CLI, local node, contract build and test tools, and Solidity REPL |
+| [net/iron-proxy](#netiron-proxy) | `iron-proxy-0.61.0` | amd64 | Egress proxy with host-bound credential injection, as used by Centaur |
 | [lang/solidity](#langsolidity) | `solc0.8.39-0.8.39p0` (latest) | amd64 (tested) | Co-installable static Solidity compilers from 0.1.0 through 0.8.39 |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
@@ -151,6 +152,17 @@ Chisel and the Forge regression test use the [Solidity 0.8.39 package](#langsoli
 
 With [Ledger access](#sysutilsledger-access) configured, open the Ethereum
 app on the device and run `cast wallet address --ledger` as your regular user.
+
+## net/iron-proxy
+
+This port builds Centaur's pinned iron-proxy release with a checksummed
+OpenBSD/amd64 Go 1.27.3 toolchain in the ports work directory. All Go
+modules are fetched as distfiles. The package installs the proxy binary,
+an `iron_proxy` rc.d service and a loopback-only sample configuration.
+The overlay assigns UID and GID 990 to the dedicated `_ironproxy` account.
+
+After installation, see `/usr/local/share/doc/pkg-readmes/iron-proxy`
+for CA setup, allowed destinations and client settings.
 
 ## lang/solidity
 
