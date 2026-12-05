@@ -1,0 +1,13 @@
+Boost.System is header-only with the version of Boost in ports.
+
+Index: cmake/EthDependencies.cmake
+--- cmake/EthDependencies.cmake.orig
++++ cmake/EthDependencies.cmake
+@@ -29,5 +29,6 @@
+-set(BOOST_COMPONENTS "filesystem;unit_test_framework;program_options;system")
++set(BOOST_COMPONENTS "filesystem;unit_test_framework;program_options")
+ 
+ find_package(Boost 1.65.0 QUIET REQUIRED COMPONENTS ${BOOST_COMPONENTS})
++add_library(Boost::system ALIAS Boost::headers)
+ 
+ # If cmake is older than boost and boost is older than 1.70,

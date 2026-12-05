@@ -10,7 +10,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | --- | --- | --- | --- |
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
 | [net/foundry](#netfoundry) | `foundry-cast-1.10.0p6`, `foundry-anvil-1.10.0p2`, `foundry-forge-1.10.0p0`, `foundry-chisel-1.10.0` | amd64 | Ethereum CLI, local node, contract build and test tools, and Solidity REPL |
-| [lang/solidity](#langsolidity) | `solc0.8.39-0.8.39p0` (latest) | amd64 (tested) | Co-installable static Solidity compilers from 0.8.0 through 0.8.39 |
+| [lang/solidity](#langsolidity) | `solc0.8.39-0.8.39p0` (latest) | amd64 (tested) | Co-installable static Solidity compilers from 0.1.0 through 0.8.39 |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
@@ -157,15 +157,15 @@ app on the device and run `cast wallet address --ledger` as your regular user.
 Build the release your project needs from `lang/solidity/<version>`.
 The latest packaged compiler is **0.8.39**.
 
-You can preinstall its build dependencies with this command.
+To preinstall the build dependencies for all versions, run this command.
 
 ```sh
-doas pkg_add cmake-core ninja boost
+doas pkg_add cmake-core ninja boost bzip2
 ```
 
-Each package installs `/usr/local/bin/solc-<version>`. With that directory on
-`PATH`, `forge test --offline` selects the version pinned in `foundry.toml`
-or required by the source pragma.
+Each package installs `/usr/local/bin/solc-<version>`. For 0.4.11 and later,
+`forge test --offline` finds the version required by the pragma or
+`foundry.toml` on `PATH`. Invoke earlier compilers directly.
 
 ## sysutils/ledger-access
 

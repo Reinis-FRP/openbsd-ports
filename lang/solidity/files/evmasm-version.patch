@@ -1,0 +1,27 @@
+Use constant initialization so the compiler can read the assembler version
+from its own global version initializer.
+
+--- libevmasm/Version.h.orig
++++ libevmasm/Version.h
+@@ -31,5 +31,5 @@
+ 
+ extern char const* VersionNumberLibEvmAsm;
+-extern std::string const VersionStringLibEvmAsm;
++extern char const VersionStringLibEvmAsm[];
+ 
+ }
+--- libevmasm/Version.cpp.orig
++++ libevmasm/Version.cpp
+@@ -30,9 +30,6 @@
+ 
+ char const* dev::eth::VersionNumberLibEvmAsm = ETH_PROJECT_VERSION;
+-extern string const dev::eth::VersionStringLibEvmAsm =
+-	string(dev::eth::VersionNumberLibEvmAsm) +
+-	"-" +
+-	string(DEV_QUOTED(ETH_COMMIT_HASH)).substr(0, 8) +
+-	(ETH_CLEAN_REPO ? "" : "*") +
+-	"/" DEV_QUOTED(ETH_BUILD_TYPE) "-" DEV_QUOTED(ETH_BUILD_PLATFORM);
++char const dev::eth::VersionStringLibEvmAsm[] =
++	ETH_PROJECT_VERSION "-" DEV_QUOTED(ETH_COMMIT_HASH) "/"
++	DEV_QUOTED(ETH_BUILD_TYPE) "-" DEV_QUOTED(ETH_BUILD_PLATFORM);
+ 

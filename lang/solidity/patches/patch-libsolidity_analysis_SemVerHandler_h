@@ -1,0 +1,12 @@
+Backport the major/minor macro fix from Solidity 0.4.10.
+
+Index: libsolidity/analysis/SemVerHandler.h
+--- libsolidity/analysis/SemVerHandler.h.orig
++++ libsolidity/analysis/SemVerHandler.h
+@@ -35,3 +35,6 @@
+ };
+ 
++#undef major
++#undef minor
++
+ struct SemVerVersion

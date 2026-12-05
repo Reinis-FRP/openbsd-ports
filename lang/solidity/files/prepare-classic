@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+boost=$1
+shift
+
+# Boost 1.74 uses raw syscalls for futexes. Select its portable wait path.
+sed -i -e 's/ || defined(__OpenBSD__)//' "$boost/boost/atomic/detail/futex.hpp"
+# Boost.MPL instantiates the predecessor and successor of these enum values.
+sed -i -E 's/(enum [a-z_]+_enum)$/\1 : unsigned/' \
+    "$boost"/boost/numeric/conversion/*_enum.hpp
+
+filesdir=$(dirname "$0")
+for root do
+	if test -f "$root/libevmasm/Version.cpp" &&
+	    grep -q '^extern string const .*VersionStringLibEvmAsm' \
+	    "$root/libevmasm/Version.cpp"; then
+		patch -s -F0 -d "$root" -p0 < "$filesdir/evmasm-version.patch"
+	fi
+	f=$root/libdevcore/Common.cpp
+	if test -f "$f"; then
+		sed -i -E 's/::boost::exception_detail::throw_exception_\(FailedInvariant\(\), ([^,]+), ([^,]+), ([^)]+)\)/::boost::throw_exception(FailedInvariant(), ::boost::source_location(\2, \3, \1))/' "$f"
+	fi
+	f=$root/libevmasm/AssemblyItem.h
+	if test -f "$f"; then
+		sed -i -E 's/enum AssemblyItemType *\{/enum AssemblyItemType : unsigned {/' "$f"
+	fi
+	f=$root/libevmasm/Assembly.cpp
+	if test -f "$f"; then
+		sed -i 's/string(i.data())/i.data().str()/g' "$f"
+	fi
+	for f in "$root"/libsolidity/NameAndTypeResolver.cpp \
+	    "$root"/libsolidity/analysis/NameAndTypeResolver.cpp; do
+		if test -f "$f"; then
+			sed -i 's/input(1, {})/input(1)/' "$f"
+		fi
+	done
+done
