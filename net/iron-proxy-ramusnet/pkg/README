@@ -1,0 +1,103 @@
++-----------------------------------------------------------------------
+| Running ${PKGSTEM} on OpenBSD
++-----------------------------------------------------------------------
+
+1. Store the RamusNet login on the proxy host
+=============================================
+ramusnet_session reads these two files when it starts:
+
+    ${SYSCONFDIR}/ramusnet-session/user       RamusNet username
+    ${SYSCONFDIR}/ramusnet-session/password   RamusNet password
+
+From your own terminal, paste the following block and enter both values
+at the hidden prompts. It replaces both files. Each gets owner
+root:_ramusnet, mode 0640 and the exact value without a trailing newline.
+
+doas ${TRUEPREFIX}/bin/python3 -I - <<'PY'
+from getpass import getpass
+from pathlib import Path
+from shutil import chown
+from tempfile import TemporaryDirectory
+
+directory = Path("${SYSCONFDIR}/ramusnet-session")
+values = {"user": getpass("RamusNet username: "),
+          "password": getpass("RamusNet password: ")}
+if any(not v or "\r" in v or "\n" in v for v in values.values()):
+    raise SystemExit("Both values must be nonempty and single-line.")
+with TemporaryDirectory(dir=directory) as stage:
+    for name, value in values.items():
+        path = Path(stage, name)
+        path.write_bytes(value.encode("utf-8"))
+        chown(path, user="root", group="_ramusnet")
+        path.chmod(0o640)
+    for name in values:
+        Path(stage, name).replace(directory / name)
+PY
+
+After rotating credentials, run "rcctl restart ramusnet_session" as root.
+
+2. Grant your login helper access
+=================================
+    $ doas usermod -G _ramusread "$(id -un)"
+
+Log out and back in for the new group to take effect. Members of
+_ramusread can retrieve accounting data.
+
+3. Add the route to the existing proxy configuration
+====================================================
+    $ doas vi ${SYSCONFDIR}/iron-proxy/proxy.yaml
+
+The helper sends requests to the literal host ramusnet-session.invalid.
+iron-proxy routes them locally to the daemon over its Unix socket. The
+daemon connects directly to https://ramusnet.eu/ramusnet/ and handles
+login. Only the synthetic host needs proxy rules. Existing "domains"
+and "secrets" entries for other providers stay in place.
+
+Merge the example below into the existing top-level "transforms" list.
+
+* Find its "- name: allowlist" item. Inside that item's "config", put
+  "rules" at the same indentation as "domains". Append the two "- host"
+  items to "rules". Create "rules" if this is the first rule.
+* Append "- name: grpc" at the same indentation as "- name: allowlist"
+  and "- name: secrets". Its own "config.rules" selects the POST requests
+  to send to the daemon.
+
+This shows the nesting. Keep your existing list items and settings.
+
+transforms:
+  - name: allowlist
+    config:
+      # Keep existing domains here.
+      rules:
+        # Keep existing rules here and append these two.
+        - host: ramusnet-session.invalid
+          methods: ["CONNECT"]
+        - host: ramusnet-session.invalid
+          methods: ["POST"]
+          paths: ["/open", "/workspaces", "/read"]
+
+  # Keep existing transforms here, including secrets for other providers.
+  - name: grpc
+    config:
+      name: ramusnet
+      target: unix:///var/run/ramusnet/proxy/transform.sock
+      rules:
+        - host: ramusnet-session.invalid
+          methods: ["POST"]
+
+4. Start the services and verify the lookup
+===========================================
+Start the daemon and load the route.
+
+    # rcctl enable ramusnet_session
+    # rcctl restart ramusnet_session
+    # rcctl restart iron_proxy
+
+Run the helper as the authorized user. This logs in to RamusNet and
+prints the workspace names and IDs as JSON.
+
+    $ python3 ${TRUEPREFIX}/share/iron-proxy-ramusnet/workspaces.py \
+        --lease-socket /var/run/ramusnet/helpers/lease.sock
+
+The helper assumes a proxy on 127.0.0.1:8080 and a public CA at
+/etc/ssl/iron-proxy-ca.crt. Use --proxy-port and --ca to override them.

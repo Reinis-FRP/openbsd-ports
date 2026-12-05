@@ -11,6 +11,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | [net/agave](#netagave) | `agave-4.4.1p8` | amd64 | Solana CLI, key generation, local test validator, and optional Ledger support |
 | [net/foundry](#netfoundry) | `foundry-cast-1.10.0p6`, `foundry-anvil-1.10.0p2`, `foundry-forge-1.10.0p0`, `foundry-chisel-1.10.0` | amd64 | Ethereum CLI, local node, contract build and test tools, and Solidity REPL |
 | [net/iron-proxy](#netiron-proxy) | `iron-proxy-0.61.0` | amd64 | Egress proxy with host-bound credential injection, as used by Centaur |
+| [net/iron-proxy-ramusnet](#netiron-proxy-ramusnet) | `iron-proxy-ramusnet-0.1.0p4` | amd64 (tested) | RamusNet accounting reads through iron-proxy |
 | [lang/solidity](#langsolidity) | `solc0.8.39-0.8.39p0` (latest) | amd64 (tested) | Co-installable static Solidity compilers from 0.1.0 through 0.8.39 |
 | [sysutils/ledger-access](#sysutilsledger-access) | `ledger-access-1.0` | amd64 (tested) | Optional Ledger device permissions for Agave and Cast |
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
@@ -53,9 +54,9 @@ cd "$overlay/net/agave"
 make build && make test && make package
 ```
 
-The ports framework fetches and verifies the distfiles. When rebuilding after
-an overlay update, run `make clean` in the port directory first so the new
-sources and patches are used.
+The ports framework fetches and verifies the distfiles. After an overlay
+update, `make clean` clears the port's work directory. If the current package
+archive already exists, use `make clean && make repackage` for a fresh build.
 
 ## Install a package
 
@@ -170,6 +171,25 @@ The overlay assigns UID and GID 990 to the dedicated `_ironproxy` account.
 
 After installation, see `/usr/local/share/doc/pkg-readmes/iron-proxy`
 for CA setup, allowed destinations and client settings.
+
+## net/iron-proxy-ramusnet
+
+To preinstall Go and the standard unzip flavor, run this command.
+
+```sh
+doas pkg_add go unzip--
+```
+
+This port builds the tagged RamusNet extension with the OpenBSD Go ports
+module. Run `make package` in `net/iron-proxy-ramusnet` to fetch the
+checksummed sources and build the package.
+
+The package installs the `ramusnet_session` rc.d service and a Python
+helper for listing workspaces. The daemon runs as `_ramusnet` (UID/GID
+991) and grants helper access to `_ramusread` (GID 992).
+
+After installation, see `/usr/local/share/doc/pkg-readmes/iron-proxy-ramusnet`
+for credentials, helper access and proxy configuration.
 
 ## lang/solidity
 

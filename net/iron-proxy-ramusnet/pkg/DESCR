@@ -1,0 +1,3 @@
+Read RamusNet accounting workspaces, periods, documents and reports through
+iron-proxy. The session daemon handles login and keeps the upstream
+credentials. Authorized local clients use a separate lease socket.

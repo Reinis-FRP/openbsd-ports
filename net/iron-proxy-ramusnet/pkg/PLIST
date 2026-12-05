@@ -1,0 +1,13 @@
+@newgroup _ramusnet:991
+@newuser _ramusnet:991:_ramusnet::RamusNet session daemon:/var/empty:/sbin/nologin
+@newgroup _ramusread:992
+@rcscript ${RCDIR}/ramusnet_session
+@group _ramusnet
+@mode 750
+@sample ${SYSCONFDIR}/ramusnet-session/
+@group
+@mode
+@bin sbin/ramusnet-session
+share/doc/pkg-readmes/${PKGSTEM}
+share/iron-proxy-ramusnet/
+share/iron-proxy-ramusnet/workspaces.py

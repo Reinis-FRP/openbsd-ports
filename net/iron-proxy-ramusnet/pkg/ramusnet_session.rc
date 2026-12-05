@@ -1,0 +1,25 @@
+#!/bin/ksh
+
+daemon="${TRUEPREFIX}/sbin/ramusnet-session"
+daemon_flags="-transform-socket /var/run/ramusnet/proxy/transform.sock \
+-client-socket /var/run/ramusnet/helpers/lease.sock \
+-username-file ${SYSCONFDIR}/ramusnet-session/user \
+-password-file ${SYSCONFDIR}/ramusnet-session/password"
+daemon_user="_ramusnet"
+daemon_logger="daemon.info"
+
+. /etc/rc.d/rc.subr
+
+rc_bg=YES
+rc_reload=NO
+
+rc_pre() {
+	local rundir=/var/run/ramusnet
+	# Members of this private group can request a workspace listing.
+	local helper_group=_ramusread
+	install -d -o root -g wheel -m 0755 "$rundir" &&
+		install -d -o "$daemon_user" -g _ironproxy -m 0750 "$rundir/proxy" &&
+		install -d -o "$daemon_user" -g "$helper_group" -m 0750 "$rundir/helpers"
+}
+
+rc_cmd "$1"
