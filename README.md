@@ -155,6 +155,13 @@ app on the device and run `cast wallet address --ledger` as your regular user.
 
 ## net/iron-proxy
 
+The only build dependency to preinstall is `unzip`. Either flavor works.
+To install the standard flavor, run this command.
+
+```sh
+doas pkg_add unzip--
+```
+
 This port builds Centaur's pinned iron-proxy release with a checksummed
 OpenBSD/amd64 Go 1.27.3 toolchain in the ports work directory. All Go
 modules are fetched as distfiles. The package installs the proxy binary,
