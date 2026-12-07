@@ -12,7 +12,7 @@ Tested on OpenBSD 8.0-release/amd64.
 | [devel/solana-platform-tools](#develsolana-platform-tools) | `solana-platform-tools-1.57` | amd64 | OpenBSD-hosted Rust cross compiler and Solana SBF target libraries |
 | [devel/cargo-build-sbf](#develcargo-build-sbf) | `cargo-build-sbf-4.5.0` | amd64 | Cargo subcommands for building and testing Solana SBF programs |
 | [devel/anchor-cli](#develanchor-cli) | `anchor-cli-1.2.2` | amd64 | Anchor CLI for building, testing and deploying Solana programs |
-| [devel/codex](#develcodex) | `codex-0.172.0` | amd64, aarch64 | OpenAI terminal coding agent |
+| [devel/codex](#develcodex) | `codex-0.174.0` | amd64, aarch64 | OpenAI terminal coding agent |
 
 ## Build a package
 
@@ -227,6 +227,8 @@ The package has been built on OpenBSD 8.0-release/amd64 with packaged Rust.
 The overlay patch in `479a5ed` skips a module map setting unsupported by
 GN 20251214. When updating Codex or moving to OpenBSD 8.1, build the
 unmodified OpenBSD port first. Drop the patch if that build succeeds.
+The feedback buffer uses `VecDeque::drain` because Rust 1.98.1 lacks
+`VecDeque::retain_back`.
 
 Run from the overlay to preinstall dependencies and build the package.
 
