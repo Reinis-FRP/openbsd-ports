@@ -2,7 +2,7 @@ COMMENT =		RamusNet workspace session service for iron-proxy
 MODGO_MODNAME =		github.com/Reinis-FRP/iron-proxy-ramusnet
 MODGO_VERSION =		v0.1.0
 DISTNAME =		iron-proxy-ramusnet-${MODGO_VERSION}
-REVISION =		4
+REVISION =		5
 CATEGORIES =		net
 HOMEPAGE =		https://github.com/Reinis-FRP/iron-proxy-ramusnet
 

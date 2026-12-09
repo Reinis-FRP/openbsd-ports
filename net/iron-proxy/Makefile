@@ -3,6 +3,7 @@ ONLY_FOR_ARCHS =	amd64
 COMMENT =		egress proxy with domain policy and credential injection
 
 V =			0.61.0
+REVISION =		1
 MODGO_MODNAME =		github.com/ironsh/iron-proxy
 MODGO_VERSION =		v${V}
 DISTNAME =		iron-proxy-${MODGO_VERSION}
@@ -45,6 +46,8 @@ post-install:
 	${INSTALL_DATA_DIR} ${PREFIX}/share/examples/iron-proxy
 	${SUBST_DATA} ${FILESDIR}/proxy.yaml \
 	    ${PREFIX}/share/examples/iron-proxy/proxy.yaml
+	${SUBST_DATA} ${FILESDIR}/services.toml \
+	    ${PREFIX}/share/examples/iron-proxy/services.toml
 
 .include "modules.inc"
 

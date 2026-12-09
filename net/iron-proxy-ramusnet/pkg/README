@@ -85,6 +85,14 @@ transforms:
         - host: ramusnet-session.invalid
           methods: ["POST"]
 
+Add the following table to ${SYSCONFDIR}/iron-proxy/services.toml if it
+is missing. The existing [proxy] table supplies the listener and CA path.
+
+    [services.ramusnet]
+    method = "POST"
+    url = "https://ramusnet-session.invalid"
+    lease_socket = "/var/run/ramusnet/helpers/lease.sock"
+
 4. Start the services and verify the lookup
 ===========================================
 Start the daemon and load the route.
@@ -96,8 +104,4 @@ Start the daemon and load the route.
 Run the helper as the authorized user. This logs in to RamusNet and
 prints the workspace names and IDs as JSON.
 
-    $ python3 ${TRUEPREFIX}/share/iron-proxy-ramusnet/workspaces.py \
-        --lease-socket /var/run/ramusnet/helpers/lease.sock
-
-The helper assumes a proxy on 127.0.0.1:8080 and a public CA at
-/etc/ssl/iron-proxy-ca.crt. Use --proxy-port and --ca to override them.
+    $ python3 ${TRUEPREFIX}/share/iron-proxy-ramusnet/workspaces.py

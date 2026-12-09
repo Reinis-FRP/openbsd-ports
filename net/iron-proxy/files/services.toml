@@ -1,0 +1,8 @@
+# Public client settings. Uncomment a service only after enabling its proxy rule.
+[proxy]
+url = "http://127.0.0.1:8080"
+ca_file = "${SYSCONFDIR}/iron-proxy/ca.crt"
+
+# [services.solana-mainnet-rpc]
+# method = "POST"
+# url = "https://solana-mainnet.g.alchemy.com/v2/IRON_ALCHEMY_KEY"

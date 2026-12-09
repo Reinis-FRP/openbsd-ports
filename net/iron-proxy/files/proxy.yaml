@@ -12,7 +12,7 @@ metrics:
 tls:
   mode: mitm
   ca_cert: "${SYSCONFDIR}/iron-proxy/ca.crt"
-  ca_key: "${SYSCONFDIR}/iron-proxy/ca.key"
+  ca_key: "${SYSCONFDIR}/iron-proxy/private/ca.key"
 
 transforms:
   - name: allowlist

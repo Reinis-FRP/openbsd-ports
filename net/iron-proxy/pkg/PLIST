@@ -1,9 +1,10 @@
 @newgroup _ironproxy:990
 @newuser _ironproxy:990:_ironproxy::iron-proxy daemon:/var/empty:/sbin/nologin
 @rcscript ${RCDIR}/iron_proxy
+@sample ${SYSCONFDIR}/iron-proxy/
 @group _ironproxy
 @mode 750
-@sample ${SYSCONFDIR}/iron-proxy/
+@sample ${SYSCONFDIR}/iron-proxy/private/
 @group
 @mode
 @bin bin/iron-proxy
@@ -13,3 +14,7 @@ share/examples/iron-proxy/proxy.yaml
 @group _ironproxy
 @mode 640
 @sample ${SYSCONFDIR}/iron-proxy/proxy.yaml
+@group
+@mode 644
+share/examples/iron-proxy/services.toml
+@sample ${SYSCONFDIR}/iron-proxy/services.toml
