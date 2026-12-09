@@ -1,8 +1,7 @@
 COMMENT =		RamusNet workspace session service for iron-proxy
 MODGO_MODNAME =		github.com/Reinis-FRP/iron-proxy-ramusnet
-MODGO_VERSION =		v0.1.0
+MODGO_VERSION =		v0.2.0
 DISTNAME =		iron-proxy-ramusnet-${MODGO_VERSION}
-REVISION =		5
 CATEGORIES =		net
 HOMEPAGE =		https://github.com/Reinis-FRP/iron-proxy-ramusnet
 
@@ -11,7 +10,6 @@ PERMIT_PACKAGE =	local use only
 WANTLIB =		c pthread
 
 MODULES =		lang/go
-WRKDIST =		${WRKSRC}
 MAKE_ENV +=		CGO_ENABLED=0 GOTELEMETRY=off
 RUN_DEPENDS =		net/iron-proxy lang/python/3
 TEST_DEPENDS =		${RUN_DEPENDS}

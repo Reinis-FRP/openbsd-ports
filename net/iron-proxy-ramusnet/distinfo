@@ -10,7 +10,7 @@ SHA256 (go_modules/google.golang.org/grpc/@v/v1.83.1.mod) = LW0HwiY6CBhQ2J7dFN5m
 SHA256 (go_modules/google.golang.org/grpc/@v/v1.83.1.zip) = 5sMGKsywoqDb1qtayPJTgcJ+vjN4009Su4kfcRw9ejM=
 SHA256 (go_modules/google.golang.org/protobuf/@v/v1.36.12.mod) = p1wQWoUvvY2o2M+sCcLquaIGz9J+03yXNzfiP2MsqW4=
 SHA256 (go_modules/google.golang.org/protobuf/@v/v1.36.12.zip) = aPijF0r/QpUP2b0CwRtFxphuuAYFCNEk0cPda/hrm+Y=
-SHA256 (iron-proxy-ramusnet-v0.1.0.zip) = +fjdhrGccwR2p7u5/unERKJtiKZTkyiFqdiRN50zcdU=
+SHA256 (iron-proxy-ramusnet-v0.2.0.zip) = KSdnUIdTv62njiTk8YSZoCUs43vyqirDV9jd2tWnDYE=
 SIZE (go_modules/golang.org/x/net/@v/v0.55.0.mod) = 157
 SIZE (go_modules/golang.org/x/net/@v/v0.55.0.zip) = 1759943
 SIZE (go_modules/golang.org/x/sys/@v/v0.45.0.mod) = 35
@@ -23,4 +23,4 @@ SIZE (go_modules/google.golang.org/grpc/@v/v1.83.1.mod) = 2099
 SIZE (go_modules/google.golang.org/grpc/@v/v1.83.1.zip) = 3001106
 SIZE (go_modules/google.golang.org/protobuf/@v/v1.36.12.mod) = 124
 SIZE (go_modules/google.golang.org/protobuf/@v/v1.36.12.zip) = 2354385
-SIZE (iron-proxy-ramusnet-v0.1.0.zip) = 27952
+SIZE (iron-proxy-ramusnet-v0.2.0.zip) = 36116
