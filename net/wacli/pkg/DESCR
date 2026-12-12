@@ -1,0 +1,3 @@
+wacli is an unofficial WhatsApp client for the terminal. It pairs as
+a linked device and stores messages locally in SQLite for offline
+full-text search. It can also send messages and retrieve attachments.
